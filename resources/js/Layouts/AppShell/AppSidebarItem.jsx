@@ -79,9 +79,7 @@ export default function AppSidebarItem({ item, collapsed }) {
                         alignItems: 'center',
                         justifyContent: 'center',
                         color: active ? 'var(--cv-sidebar-active-fg)' : 'rgba(var(--cv-sidebar-fg-rgb), 0.72)',
-                        bgcolor: active
-                            ? 'rgba(var(--cv-sidebar-fg-rgb), 0.18)'
-                            : 'rgba(var(--cv-sidebar-fg-rgb), 0.06)',
+                        bgcolor: 'transparent',
                     }}
                 >
                     {Icon && <Icon size={20} />}

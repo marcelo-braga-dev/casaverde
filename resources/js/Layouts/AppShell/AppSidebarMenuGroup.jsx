@@ -72,17 +72,16 @@ export default function AppSidebarMenuGroup({ item, collapsed }) {
                 >
                     <Box
                         sx={{
-                            width: 42,
-                            height: 42,
-                            minWidth: 42,
+                            width: 36,
+                            height: 36,
+                            minWidth: 36,
                             borderRadius: 2.3,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: isActiveGroup ? 'var(--cv-sidebar-active-fg)' : 'var(--cv-sidebar-fg)',
-                            background: isActiveGroup
-                                ? 'var(--cv-sidebar-icon-active-bg)'
-                                : 'rgba(var(--cv-sidebar-fg-rgb), 0.06)',
+                            color: isActiveGroup ? 'var(--cv-sidebar-sub-dot)' : 'rgba(var(--cv-sidebar-fg-rgb), 0.72)',
+                            background: isActiveGroup ? 'var(--cv-sidebar-sub-active-bg)' : 'transparent',
+                            transition: 'all 160ms ease',
                         }}
                     >
                         {icon}
