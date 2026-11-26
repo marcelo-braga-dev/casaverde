@@ -7,9 +7,13 @@ use App\Models\Demo\DemoVisitor;
 use App\Services\Demo\DemoAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
+
+use function Illuminate\Support\defer;
 
 class DemoAccessController extends Controller
 {
@@ -46,6 +50,32 @@ class DemoAccessController extends Controller
         ]);
 
         $visitor = $this->demo->registerVisitor($data, $request);
+
+        if ($visitor->wasRecentlyCreated) {
+            defer(function () use ($data) {
+                try {
+                    $chave = config('demo.rexar_api_key');
+                    if (! $chave) {
+                        return;
+                    }
+                    Http::withToken($chave)
+                        ->timeout(8)
+                        ->post(rtrim((string) config('demo.rexar_api_url'), '/').'/api/demo-lead', [
+                            'nome'         => $data['name'],
+                            'empresa'      => $data['company'] ?? null,
+                            'email'        => $data['email'] ?? null,
+                            'telefone'     => $data['phone'] ?? null,
+                            'produto'      => 'gd-solar-erp',
+                            'utm_source'   => $data['utm_source'] ?? null,
+                            'utm_medium'   => $data['utm_medium'] ?? null,
+                            'utm_campaign' => $data['utm_campaign'] ?? null,
+                        ]);
+                } catch (Throwable) {
+                    // falha silenciosa: não bloqueia o acesso do visitante
+                }
+            });
+        }
+
         $request->session()->regenerate();
         $this->demo->enterAs(config('demo.initial_role', 'admin'), $visitor, $request);
 

@@ -294,6 +294,7 @@ Instância separada (domínio e banco próprios) para interessados testarem a pl
 - Somente leitura garantido no servidor pelo middleware `DemoMode` (bloqueia escrita e rotas `.create`/`.edit`); `resources/js/Demo/demoGuard.js` só esmaece botões e avisa.
 - **Rota POST que apenas lê dados** precisa entrar em `config/demo.php` → `readonly_post_routes`, senão é bloqueada na demonstração.
 - Agendamentos desligados em demonstração (`routes/console.php`). Exportação de visitantes: `php artisan demo:visitantes` ou `/demo/visitantes.csv?token=DEMO_LEADS_TOKEN`.
+- Cada visitante novo é enviado ao painel de leads do site Rexar (`POST {REXAR_API_URL}/api/demo-lead`, Bearer `REXAR_API_KEY`) depois da resposta (`defer`), sem bloquear o acesso; sem `REXAR_API_KEY` o envio fica desligado.
 
 ## Integração de pagamentos (Mercado Pago)
 

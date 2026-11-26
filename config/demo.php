@@ -30,6 +30,11 @@ return [
     // GET /demo/visitantes.csv?token=... (vazio = download desativado).
     'leads_token' => env('DEMO_LEADS_TOKEN'),
 
+    // Integração com o site da Rexar: cada cadastro na demo é enviado ao painel de leads
+    // (POST /api/demo-lead). Sem a chave a sincronização fica desligada silenciosamente.
+    'rexar_api_url' => env('REXAR_API_URL', 'https://rexar.com.br'),
+    'rexar_api_key' => env('REXAR_API_KEY'),
+
     // Rotas que usam POST só para leitura (geram o PDF temporário de visualização).
     'readonly_post_routes' => [
         'consultor.propostas.pdf.cliente-upload',
