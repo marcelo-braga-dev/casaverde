@@ -1,24 +1,24 @@
 import { createTheme, darken, lighten } from '@mui/material/styles';
 
 const defaultBrand = {
-    primary: '#2F7D18',
-    primaryDark: '#1F5F10',
-    primaryDarker: '#123D0B',
-    primaryLight: '#DFF3D8',
-    primarySoft: '#F3FAF0',
+    primary: '#4361EE',
+    primaryDark: '#3550D4',
+    primaryDarker: '#2A3FAE',
+    primaryLight: '#E0E7FF',
+    primarySoft: '#EEF2FF',
 
-    secondary: '#4F9A2A',
-    secondaryDark: '#2F7D18',
-    secondaryLight: '#E8F6E2',
+    secondary: '#0D9488',
+    secondaryDark: '#0F766E',
+    secondaryLight: '#CCFBF1',
 
-    accent: '#7BAA2F',
+    accent: '#38BDF8',
     black: '#050505',
     graphite: '#111827',
     white: '#FFFFFF',
 
-    background: '#F7FAF5',
+    background: '#F6F8FC',
     surface: '#FFFFFF',
-    surfaceSoft: '#F3FAF0',
+    surfaceSoft: '#F3F6FF',
 
     textPrimary: '#111827',
     textSecondary: '#64748B',
@@ -27,15 +27,15 @@ const defaultBrand = {
     border: '#E2E8F0',
 
     // Semântico (pago, aprovado): não acompanha a cor primária da Identidade Visual.
-    success: '#2F7D18',
+    success: '#16A34A',
     warning: '#D89614',
     error: '#C62828',
-    info: '#3F8F24',
+    info: '#0284C7',
 
-    gradientPrimary: 'linear-gradient(135deg, #1F5F10 0%, #2F7D18 48%, #4F9A2A 100%)',
-    gradientDark: 'linear-gradient(180deg, #123D0B 0%, #050505 100%)',
-    gradientSidebar: 'radial-gradient(circle at 20% 0%, rgba(79, 154, 42, 0.28), transparent 30%), linear-gradient(180deg, #123D0B 0%, #050505 100%)',
-    gradientHero: 'radial-gradient(circle at top right, rgba(79,154,42,0.32), transparent 34%), radial-gradient(circle at bottom left, rgba(47,125,24,0.28), transparent 36%), linear-gradient(135deg, #123D0B 0%, #050505 76%)',
+    gradientPrimary: 'linear-gradient(135deg, #3D5BE0 0%, #4361EE 50%, #6384F5 100%)',
+    gradientDark: 'linear-gradient(180deg, #3550D4 0%, #2A3FAE 100%)',
+    gradientSidebar: '#FFFFFF',
+    gradientHero: 'radial-gradient(ellipse at top right, rgba(255,255,255,0.22), transparent 45%), radial-gradient(ellipse at bottom left, rgba(56,189,248,0.30), transparent 48%), linear-gradient(135deg, #3F5BE6 0%, #4F72F0 60%, #5B8AF0 100%)',
 };
 
 const Palette = (mode = 'light', overrides = {}) => {

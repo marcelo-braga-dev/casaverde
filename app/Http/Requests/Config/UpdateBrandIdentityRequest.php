@@ -31,9 +31,9 @@ class UpdateBrandIdentityRequest extends FormRequest
     {
         return [
             'name.required' => 'O nome da plataforma é obrigatório.',
-            'color_primary.regex' => 'Informe uma cor primária válida (ex: #2F7D18).',
+            'color_primary.regex' => 'Informe uma cor primária válida (ex: #4361EE).',
             'color_secondary.regex' => 'Informe uma cor secundária válida (ex: #4F9A2A).',
-            'color_sidebar.regex' => 'Informe uma cor válida para o menu lateral (ex: #14532D).',
+            'color_sidebar.regex' => 'Informe uma cor válida para o menu lateral (ex: #FFFFFF).',
             'color_sidebar_text.regex' => 'Informe uma cor válida para o texto do menu (ex: #FFFFFF).',
             'color_sidebar_accent.regex' => 'Informe uma cor válida para o destaque do menu (ex: #10B981).',
             'logo.image' => 'O logo deve ser uma imagem (PNG, JPG, SVG ou WEBP).',

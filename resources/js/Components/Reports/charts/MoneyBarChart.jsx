@@ -14,7 +14,7 @@ export default function MoneyBarChart({
                                           data = [],
                                           dataKey = 'amount',
                                           labelKey = 'label',
-                                          fill = '#2F7D18',
+                                          fill = '#4361EE',
                                       }) {
     if (!data.length) {
         return <ReportEmptyChart />;

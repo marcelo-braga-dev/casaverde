@@ -20,8 +20,8 @@ export default function ClientConsumptionChart({ data = [] }) {
             <AreaChart data={data} margin={{ top: 10, right: 24, left: 0, bottom: 0 }}>
                 <defs>
                     <linearGradient id="consumptionGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#2F7D18" stopOpacity={0.34} />
-                        <stop offset="95%" stopColor="#2F7D18" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#4361EE" stopOpacity={0.34} />
+                        <stop offset="95%" stopColor="#4361EE" stopOpacity={0} />
                     </linearGradient>
                 </defs>
 
@@ -42,7 +42,7 @@ export default function ClientConsumptionChart({ data = [] }) {
                     type="monotone"
                     dataKey="consumo_kwh"
                     name="Consumo kWh"
-                    stroke="#2F7D18"
+                    stroke="#4361EE"
                     strokeWidth={3}
                     fill="url(#consumptionGradient)"
                 />

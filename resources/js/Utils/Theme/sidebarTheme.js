@@ -54,7 +54,7 @@ export function sidebarBackground(hex) {
 
 /**
  * Variáveis CSS do menu lateral a partir da Identidade Visual. Sem nada configurado,
- * devolve {} e vale o padrão verde do casa-verde-theme.css.
+ * devolve {} e vale o padrão claro do casa-verde-theme.css.
  * - texto vazio: automático pelo contraste com o fundo;
  * - destaque vazio: cor secundária (só quando o fundo foi personalizado); a primária
  *   costuma ser a própria cor do menu e sumiria sobre o fundo.
@@ -105,19 +105,19 @@ export const SIDEBAR_VARIABLES = [
 // Espelho dos valores padrão do casa-verde-theme.css, para a prévia da Identidade
 // Visual mostrar o padrão mesmo quando a página já carregou com cores personalizadas.
 export const DEFAULT_SIDEBAR_VARS = {
-    '--cv-gradient-sidebar': 'radial-gradient(ellipse at 15% 0%, rgba(74,222,128,0.18), transparent 40%), linear-gradient(175deg, #052e16 0%, #14532D 40%, #065f46 100%)',
-    '--cv-shadow-sidebar': '4px 0 24px rgba(5,46,22,0.25), 2px 0 8px rgba(5,46,22,0.12)',
-    '--cv-sidebar-fg': '#FFFFFF',
-    '--cv-sidebar-fg-rgb': '255, 255, 255',
-    '--cv-sidebar-active-bg': 'linear-gradient(135deg, rgba(16,185,129,0.98), rgba(2,132,199,0.86))',
-    '--cv-sidebar-active-bg-hover': 'linear-gradient(135deg, rgba(16,185,129,1), rgba(2,132,199,0.92))',
-    '--cv-sidebar-active-shadow': '0 14px 34px rgba(16,185,129,0.18)',
+    '--cv-gradient-sidebar': '#FFFFFF',
+    '--cv-shadow-sidebar': '1px 0 0 rgba(15,23,42,0.06), 4px 0 24px rgba(15,23,42,0.04)',
+    '--cv-sidebar-fg': '#334155',
+    '--cv-sidebar-fg-rgb': '51, 65, 85',
+    '--cv-sidebar-active-bg': 'linear-gradient(135deg, #4361EE, #5B7BF5)',
+    '--cv-sidebar-active-bg-hover': 'linear-gradient(135deg, #4F6CF0, #6787F7)',
+    '--cv-sidebar-active-shadow': '0 8px 20px rgba(67,97,238,0.22)',
     '--cv-sidebar-active-fg': '#FFFFFF',
-    '--cv-sidebar-icon-active-bg': 'linear-gradient(135deg, #10B981 0%, #0B7A53 100%)',
-    '--cv-sidebar-group-active-bg': 'rgba(47, 125, 24, 0.22)',
-    '--cv-sidebar-group-active-border': 'rgba(79, 154, 42, 0.30)',
-    '--cv-sidebar-sub-active-bg': 'rgba(74,222,128,0.14)',
-    '--cv-sidebar-sub-active-hover': 'rgba(74,222,128,0.18)',
-    '--cv-sidebar-sub-active-border': 'rgba(74,222,128,0.80)',
-    '--cv-sidebar-sub-dot': '#4ade80',
+    '--cv-sidebar-icon-active-bg': 'linear-gradient(135deg, #4361EE 0%, #5B7BF5 100%)',
+    '--cv-sidebar-group-active-bg': 'rgba(67, 97, 238, 0.07)',
+    '--cv-sidebar-group-active-border': 'rgba(67, 97, 238, 0.18)',
+    '--cv-sidebar-sub-active-bg': 'rgba(67,97,238,0.08)',
+    '--cv-sidebar-sub-active-hover': 'rgba(67,97,238,0.12)',
+    '--cv-sidebar-sub-active-border': '#4361EE',
+    '--cv-sidebar-sub-dot': '#4361EE',
 };

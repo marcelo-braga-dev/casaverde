@@ -14,11 +14,11 @@ use Inertia\Response;
 
 class BrandIdentityController extends Controller
 {
-    private const DEFAULT_COLOR_PRIMARY = '#2F7D18';
+    private const DEFAULT_COLOR_PRIMARY = '#4361EE';
 
-    private const DEFAULT_COLOR_SECONDARY = '#4F9A2A';
+    private const DEFAULT_COLOR_SECONDARY = '#0D9488';
 
-    // Opcionais: vazio = padrão do tema (fundo verde, texto automático, destaque pela cor primária).
+    // Opcionais: vazio = padrão do tema (fundo branco, texto automático, destaque pela cor primária).
     private const OPTIONAL_COLORS = [
         'color_sidebar' => 'brand_color_sidebar',
         'color_sidebar_text' => 'brand_color_sidebar_text',

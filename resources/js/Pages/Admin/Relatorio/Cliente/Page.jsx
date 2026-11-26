@@ -262,7 +262,7 @@ export default function Page({ report, filters }) {
 
                                     <Bar
                                         dataKey="final_amount"
-                                        fill="#2F7D18"
+                                        fill="#4361EE"
                                         name={brandName}
                                     />
                                 </BarChart>
@@ -425,8 +425,8 @@ export default function Page({ report, filters }) {
                                     <Area
                                         type="monotone"
                                         dataKey="final_amount"
-                                        fill="#2F7D1833"
-                                        stroke="#2F7D18"
+                                        fill="#4361EE33"
+                                        stroke="#4361EE"
                                         name={brandName}
                                     />
                                 </AreaChart>

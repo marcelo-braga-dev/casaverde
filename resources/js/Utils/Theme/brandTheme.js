@@ -1,7 +1,7 @@
 import { isHex, mix, rgba } from './sidebarTheme';
 
-// Primária padrão: com ela, valem os tons verdes desenhados à mão no casa-verde-theme.css.
-const DEFAULT_PRIMARY = '#2f7d18';
+// Primária padrão: com ela, valem os tons desenhados à mão no casa-verde-theme.css.
+const DEFAULT_PRIMARY = '#4361ee';
 
 /**
  * Variáveis CSS de marca (--cv-primary*, --cv-gradient-*) derivadas da cor primária da

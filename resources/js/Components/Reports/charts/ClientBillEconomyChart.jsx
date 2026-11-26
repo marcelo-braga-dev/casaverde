@@ -39,14 +39,14 @@ export default function ClientBillEconomyChart({ data = [] }) {
                 <Bar
                     dataKey="original_amount"
                     name="Fatura cheia / Concessionária"
-                    fill="#111827"
+                    fill="#94A3B8"
                     radius={[10, 10, 0, 0]}
                 />
 
                 <Bar
                     dataKey="final_amount"
                     name={`Valor a pagar ${brandName}`}
-                    fill="#2F7D18"
+                    fill="#4361EE"
                     radius={[10, 10, 0, 0]}
                 />
 

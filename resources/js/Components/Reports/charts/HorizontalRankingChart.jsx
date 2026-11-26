@@ -15,7 +15,7 @@ export default function HorizontalRankingChart({
                                                    labelKey = 'label',
                                                    valueKey = 'value',
                                                    money = false,
-                                                   fill = '#2F7D18',
+                                                   fill = '#4361EE',
                                                }) {
     if (!data.length) {
         return <ReportEmptyChart />;

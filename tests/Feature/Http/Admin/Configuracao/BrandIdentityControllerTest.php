@@ -19,7 +19,7 @@ describe('BrandIdentityController', function () {
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Configuracao/BrandIdentity/Page')
                 ->where('brand.name', config('app.name'))
-                ->where('brand.color_primary', '#2F7D18')
+                ->where('brand.color_primary', '#4361EE')
             );
     });
 

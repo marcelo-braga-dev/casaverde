@@ -1,17 +1,17 @@
 :root {
     /* ── Cores primárias ──────────────────────────────────── */
-    --cv-primary:        #2F7D18;
-    --cv-primary-rgb:    47, 125, 24;
-    --cv-primary-dark:   #1F5F10;
-    --cv-primary-darker: #123D0B;
-    --cv-primary-light:  #DFF3D8;
-    --cv-primary-soft:   #F0FDF4;
+    --cv-primary:        #4361EE;
+    --cv-primary-rgb:    67, 97, 238;
+    --cv-primary-dark:   #3550D4;
+    --cv-primary-darker: #2A3FAE;
+    --cv-primary-light:  #E0E7FF;
+    --cv-primary-soft:   #EEF2FF;
 
-    --cv-secondary:       #4F9A2A;
-    --cv-secondary-dark:  #2F7D18;
-    --cv-secondary-light: #DCFCE7;
+    --cv-secondary:       #0D9488;
+    --cv-secondary-dark:  #0F766E;
+    --cv-secondary-light: #CCFBF1;
 
-    --cv-accent: #7BAA2F;
+    --cv-accent: #38BDF8;
 
     /* ── Neutros ──────────────────────────────────────────── */
     --cv-black:    #050505;
@@ -19,9 +19,9 @@
     --cv-white:    #FFFFFF;
 
     /* ── Superfícies ──────────────────────────────────────── */
-    --cv-background:   #F4F7F4;
+    --cv-background:   #F6F8FC;
     --cv-surface:      #FFFFFF;
-    --cv-surface-soft: #F0FDF4;
+    --cv-surface-soft: #F3F6FF;
     --cv-surface-elevated: rgba(255,255,255,0.95);
 
     /* ── Texto ────────────────────────────────────────────── */
@@ -41,31 +41,30 @@
     --cv-info:    #0284C7;
 
     /* ── Gradientes ───────────────────────────────────────── */
-    --cv-gradient-primary: linear-gradient(135deg, #166534 0%, #15803D 50%, #22C55E 100%);
-    --cv-gradient-dark:    linear-gradient(180deg, #14532D 0%, #052e16 100%);
-    --cv-gradient-sidebar: radial-gradient(ellipse at 15% 0%, rgba(74,222,128,0.18), transparent 40%),
-                           linear-gradient(175deg, #052e16 0%, #14532D 40%, #065f46 100%);
-    --cv-gradient-hero:    radial-gradient(ellipse at top right, rgba(74,222,128,0.22), transparent 42%),
-                           radial-gradient(ellipse at bottom left, rgba(16,185,129,0.18), transparent 44%),
-                           linear-gradient(135deg, #14532D 0%, #052e16 100%);
+    --cv-gradient-primary: linear-gradient(135deg, #3D5BE0 0%, #4361EE 50%, #6384F5 100%);
+    --cv-gradient-dark:    linear-gradient(180deg, #3550D4 0%, #2A3FAE 100%);
+    --cv-gradient-sidebar: #FFFFFF;
+    --cv-gradient-hero:    radial-gradient(ellipse at top right, rgba(255,255,255,0.22), transparent 45%),
+                           radial-gradient(ellipse at bottom left, rgba(56,189,248,0.30), transparent 48%),
+                           linear-gradient(135deg, #3F5BE6 0%, #4F72F0 60%, #5B8AF0 100%);
     --cv-gradient-card:    linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(248,250,252,0.6) 100%);
 
     /* ── Menu lateral ─────────────────────────────────────────
-       Padrão verde. Identidade Visual pode sobrescrever estas variáveis em tempo de
+       Padrão claro (fundo branco). Identidade Visual pode sobrescrever estas variáveis em tempo de
        execução (Theme/index.jsx + Utils/Theme/sidebarTheme.js). */
-    --cv-sidebar-fg:                #FFFFFF;
-    --cv-sidebar-fg-rgb:            255, 255, 255;
-    --cv-sidebar-active-bg:         linear-gradient(135deg, rgba(16,185,129,0.98), rgba(2,132,199,0.86));
-    --cv-sidebar-active-bg-hover:   linear-gradient(135deg, rgba(16,185,129,1), rgba(2,132,199,0.92));
-    --cv-sidebar-active-shadow:     0 14px 34px rgba(16,185,129,0.18);
+    --cv-sidebar-fg:                #334155;
+    --cv-sidebar-fg-rgb:            51, 65, 85;
+    --cv-sidebar-active-bg:         linear-gradient(135deg, #4361EE, #5B7BF5);
+    --cv-sidebar-active-bg-hover:   linear-gradient(135deg, #4F6CF0, #6787F7);
+    --cv-sidebar-active-shadow:     0 8px 20px rgba(67,97,238,0.22);
     --cv-sidebar-active-fg:         #FFFFFF;
-    --cv-sidebar-group-active-bg:   rgba(47, 125, 24, 0.22);
-    --cv-sidebar-group-active-border: rgba(79, 154, 42, 0.30);
-    --cv-sidebar-icon-active-bg:    linear-gradient(135deg, #10B981 0%, #0B7A53 100%);
-    --cv-sidebar-sub-active-bg:     rgba(74,222,128,0.14);
-    --cv-sidebar-sub-active-hover:  rgba(74,222,128,0.18);
-    --cv-sidebar-sub-active-border: rgba(74,222,128,0.80);
-    --cv-sidebar-sub-dot:           #4ade80;
+    --cv-sidebar-group-active-bg:   rgba(67, 97, 238, 0.07);
+    --cv-sidebar-group-active-border: rgba(67, 97, 238, 0.18);
+    --cv-sidebar-icon-active-bg:    linear-gradient(135deg, #4361EE 0%, #5B7BF5 100%);
+    --cv-sidebar-sub-active-bg:     rgba(67,97,238,0.08);
+    --cv-sidebar-sub-active-hover:  rgba(67,97,238,0.12);
+    --cv-sidebar-sub-active-border: #4361EE;
+    --cv-sidebar-sub-dot:           #4361EE;
 
     /* ── Sombras — mais suaves e refinadas ────────────────── */
     --cv-shadow-xs:      0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
@@ -73,8 +72,8 @@
     --cv-shadow-md:      0 4px 16px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
     --cv-shadow-lg:      0 10px 30px rgba(15,23,42,0.10), 0 4px 12px rgba(15,23,42,0.06);
     --cv-shadow-xl:      0 20px 50px rgba(15,23,42,0.14), 0 8px 20px rgba(15,23,42,0.08);
-    --cv-shadow-primary: 0 8px 24px rgba(22,101,52,0.30), 0 2px 8px rgba(22,101,52,0.15);
-    --cv-shadow-sidebar: 4px 0 24px rgba(5,46,22,0.25), 2px 0 8px rgba(5,46,22,0.12);
+    --cv-shadow-primary: 0 8px 24px rgba(67,97,238,0.22), 0 2px 8px rgba(67,97,238,0.12);
+    --cv-shadow-sidebar: 1px 0 0 rgba(15,23,42,0.06), 4px 0 24px rgba(15,23,42,0.04);
     --cv-shadow-card:    0 1px 4px rgba(15,23,42,0.06), 0 0 0 1px rgba(15,23,42,0.05);
     --cv-shadow-hover:   0 6px 20px rgba(15,23,42,0.10), 0 2px 8px rgba(15,23,42,0.06);
 

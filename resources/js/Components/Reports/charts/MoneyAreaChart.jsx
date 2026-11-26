@@ -14,7 +14,7 @@ export default function MoneyAreaChart({
                                            data = [],
                                            dataKey = 'amount',
                                            labelKey = 'label',
-                                           stroke = '#2F7D18',
+                                           stroke = '#4361EE',
                                        }) {
     if (!data.length) {
         return <ReportEmptyChart />;

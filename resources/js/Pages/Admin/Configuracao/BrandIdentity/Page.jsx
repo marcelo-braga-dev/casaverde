@@ -60,7 +60,7 @@ function ColorField({ label, value, onChange, error, helperText, fallback }) {
                 onChange={e => onChange(e.target.value)}
                 error={error}
                 helperText={helperText}
-                placeholder={fallback ? `Automática (${fallback})` : '#2F7D18'}
+                placeholder={fallback ? `Automática (${fallback})` : '#4361EE'}
                 InputLabelProps={fallback ? { shrink: true } : undefined}
             />
         </Stack>
@@ -224,8 +224,8 @@ export default function Page({ brand }) {
 
     const { data, setData, post, processing, errors } = useForm({
         name: brand?.name ?? '',
-        color_primary: brand?.color_primary ?? '#2F7D18',
-        color_secondary: brand?.color_secondary ?? '#4F9A2A',
+        color_primary: brand?.color_primary ?? '#4361EE',
+        color_secondary: brand?.color_secondary ?? '#0D9488',
         color_sidebar: brand?.color_sidebar ?? '',
         color_sidebar_text: brand?.color_sidebar_text ?? '',
         color_sidebar_accent: brand?.color_sidebar_accent ?? '',
@@ -359,10 +359,10 @@ export default function Page({ brand }) {
                                         value={data.color_sidebar}
                                         onChange={v => setData('color_sidebar', v)}
                                         error={errors.color_sidebar}
-                                        emptyHint="Sem cor definida: o menu usa o verde padrão."
+                                        emptyHint="Sem cor definida: o menu usa o fundo branco padrão."
                                         filledHint="Fundo claro ou escuro: o texto se ajusta sozinho se a cor do texto ficar vazia."
                                         resetLabel="Usar o fundo padrão"
-                                        fallback="#14532D"
+                                        fallback="#FFFFFF"
                                     />
                                     <OptionalColorField
                                         label="Cor do texto e ícones"
@@ -371,12 +371,12 @@ export default function Page({ brand }) {
                                         error={errors.color_sidebar_text}
                                         emptyHint={data.color_sidebar
                                             ? `Automática: ${contrastText(data.color_sidebar) === '#FFFFFF' ? 'branca, porque o fundo é escuro' : 'escura, porque o fundo é claro'}.`
-                                            : 'Automática: branca sobre o fundo padrão.'}
-                                        filledHint={(contrastRatio(data.color_sidebar_text, data.color_sidebar || '#14532D') ?? 21) < 4.5
+                                            : 'Automática: grafite sobre o fundo padrão.'}
+                                        filledHint={(contrastRatio(data.color_sidebar_text, data.color_sidebar || '#FFFFFF') ?? 21) < 4.5
                                             ? 'Contraste baixo com o fundo: o texto pode ficar difícil de ler. Deixe vazio para a cor automática.'
                                             : 'Confira na prévia se o texto está legível sobre o fundo.'}
                                         resetLabel="Usar cor automática"
-                                        fallback={data.color_sidebar ? contrastText(data.color_sidebar) : '#FFFFFF'}
+                                        fallback={data.color_sidebar ? contrastText(data.color_sidebar) : '#334155'}
                                     />
                                     <OptionalColorField
                                         label="Cor de destaque"
@@ -385,10 +385,10 @@ export default function Page({ brand }) {
                                         error={errors.color_sidebar_accent}
                                         emptyHint={data.color_sidebar
                                             ? 'Item ativo, ícone e marcador do submenu. Sem cor definida: usa a cor secundária.'
-                                            : 'Item ativo, ícone e marcador do submenu. Sem cor definida: verde padrão.'}
+                                            : 'Item ativo, ícone e marcador do submenu. Sem cor definida: azul padrão.'}
                                         filledHint="Usada no item ativo, no ícone do grupo aberto e no marcador do submenu."
                                         resetLabel="Usar o destaque padrão"
-                                        fallback={data.color_sidebar ? data.color_secondary : '#10B981'}
+                                        fallback={data.color_sidebar ? data.color_secondary : '#4361EE'}
                                     />
                                 </Stack>
                                 <SidebarPreview

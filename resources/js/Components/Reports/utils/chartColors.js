@@ -1,32 +1,32 @@
 export const chartColors = {
-    primary: '#2F7D18',
-    primaryDark: '#1F5F10',
-    primaryDarker: '#123D0B',
-    primaryLight: '#DFF3D8',
+    primary: '#4361EE',
+    primaryDark: '#3550D4',
+    primaryDarker: '#2A3FAE',
+    primaryLight: '#E0E7FF',
 
-    secondary: '#4F9A2A',
-    accent: '#7BAA2F',
+    secondary: '#0D9488',
+    accent: '#38BDF8',
 
     black: '#050505',
     graphite: '#111827',
 
-    success: '#2F7D18',
+    success: '#16A34A',
     warning: '#D89614',
     error: '#C62828',
-    info: '#3F8F24',
+    info: '#0284C7',
 
     grey: '#64748B',
     lightGrey: '#E2E8F0',
 
     palette: [
-        '#2F7D18',
-        '#4F9A2A',
-        '#7BAA2F',
-        '#1F5F10',
-        '#D89614',
-        '#C62828',
+        '#4361EE',
+        '#0D9488',
+        '#38BDF8',
+        '#A78BFA',
+        '#F59E0B',
+        '#F472B6',
         '#64748B',
-        '#111827',
+        '#94A3B8',
     ],
 };
 

@@ -12,7 +12,7 @@ class ProposalPdfBrand
 
     public function toArray(): array
     {
-        $primary = $this->hex($this->settings->get('brand_color_primary'), '#2F7D18');
+        $primary = $this->hex($this->settings->get('brand_color_primary'), '#4361EE');
 
         return [
             'name' => $this->settings->get('brand_name', config('app.name')),

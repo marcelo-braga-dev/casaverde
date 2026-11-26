@@ -195,12 +195,12 @@ export default function Page({ report, filters = {} }) {
                                     {
                                         dataKey: 'amount',
                                         name: 'Cobrado',
-                                        color: '#2F7D18',
+                                        color: '#4361EE',
                                     },
                                     {
                                         dataKey: 'paid_amount',
                                         name: 'Recebido',
-                                        color: '#4F9A2A',
+                                        color: '#0D9488',
                                     },
                                     {
                                         dataKey: 'overdue_amount',
