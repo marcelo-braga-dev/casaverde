@@ -30,7 +30,7 @@ export default function Access({ utm = {} }) {
         email: '',
         phone: '',
         company: '',
-        consent: false,
+        consent: true,
         ...utm,
     });
 
