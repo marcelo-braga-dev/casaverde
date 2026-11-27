@@ -26,6 +26,7 @@ export default function KanbanCard({
     stalled = false,
     owner,
     footer,
+    quickActions,
     dragging = false,
     onMenu,
 }) {
@@ -78,6 +79,18 @@ export default function KanbanCard({
                 {metrics.length > 0 && (
                     <Stack direction="row" columnGap={1.5} rowGap={0.5} flexWrap="wrap" sx={{ mt: 1 }}>
                         {metrics.filter(Boolean).map((metric) => <Metric key={metric.label} {...metric} />)}
+                    </Stack>
+                )}
+                {quickActions && (
+                    <Stack
+                        direction="row"
+                        gap={0.75}
+                        flexWrap="wrap"
+                        sx={{ mt: 1.25 }}
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onKeyDown={(event) => event.stopPropagation()}
+                    >
+                        {quickActions}
                     </Stack>
                 )}
             </Box>

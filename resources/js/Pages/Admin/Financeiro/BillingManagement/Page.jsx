@@ -92,11 +92,11 @@ export default function BillingManagementPage() {
 
     return (
         <UserLayout
-            titlePage="Gestão de Cobranças"
-            menu="financeiro"
-            subMenu="gestao-cobrancas"
+            titlePage="Inadimplência"
+            menu="relatorios"
+            subMenu="relatorios-inadimplencia"
         >
-            <Head title="Gestão de Cobranças" />
+            <Head title="Inadimplência" />
 
             <Box sx={{ p: 3 }}>
                 <Stack

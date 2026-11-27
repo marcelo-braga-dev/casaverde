@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Layout from "@/Layouts/UserLayout/Layout.jsx";
 import { Head, Link, router } from "@inertiajs/react";
 import {
@@ -11,6 +12,10 @@ import {
     Card,
     CardContent,
     Chip,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
     Divider,
     Stack,
     Table,
@@ -152,6 +157,7 @@ function JsonBlock({ value, title }) {
 
 export default function Page({ payment }) {
     const brandName = useBrandName();
+    const [confirmCancel, setConfirmCancel] = useState(false);
     const stCfg = statusConfig[payment.status] ?? { label: payment.status, color: "default", bg: "#f9fafb", border: "#e5e7eb" };
     const clientName = getClientName(payment);
     const methodLabel = paymentMethodLabels[payment.payment_method] || payment.payment_method || "—";
@@ -165,7 +171,7 @@ export default function Page({ payment }) {
         : <IconCreditCard size={32} />;
 
     return (
-        <Layout titlePage="Detalhes do Pagamento" menu="financeiro" subMenu="clientes-pagamentos">
+        <Layout titlePage="Detalhes técnicos do pagamento" menu="financeiro" subMenu="financeiro-cobrancas">
             <Head title={`Pagamento #${payment.id}`} />
 
             <Stack spacing={3}>
@@ -263,11 +269,7 @@ export default function Page({ payment }) {
                                             size="small"
                                             color="error"
                                             startIcon={<IconX size={15} />}
-                                            onClick={() => {
-                                                if (confirm("Deseja realmente cancelar este pagamento?")) {
-                                                    router.post(route("admin.financeiro.pagamentos.cancel", payment.id));
-                                                }
-                                            }}
+                                            onClick={() => setConfirmCancel(true)}
                                             sx={{
                                                 borderColor: "#fca5a5",
                                                 color: "#fca5a5",
@@ -648,6 +650,24 @@ export default function Page({ payment }) {
                     </Grid>
                 </Grid>
             </Stack>
+            <Dialog open={confirmCancel} onClose={() => setConfirmCancel(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+                <DialogTitle sx={{ fontWeight: 900 }}>Cancelar boleto/Pix</DialogTitle>
+                <DialogContent>
+                    <Typography color="text.secondary">
+                        O boleto/Pix é cancelado no Mercado Pago e o cliente não consegue mais pagar por ele. A cobrança continua em aberto para gerar um novo.
+                    </Typography>
+                </DialogContent>
+                <DialogActions sx={{ px: 3, pb: 2.5 }}>
+                    <Button onClick={() => setConfirmCancel(false)}>Voltar</Button>
+                    <Button
+                        variant="contained"
+                        color="error"
+                        onClick={() => router.post(route("admin.financeiro.pagamentos.cancel", payment.id), {}, { onFinish: () => setConfirmCancel(false) })}
+                    >
+                        Cancelar boleto/Pix
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Layout>
     );
 }

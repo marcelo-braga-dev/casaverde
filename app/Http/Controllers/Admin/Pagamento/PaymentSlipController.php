@@ -14,19 +14,16 @@ class PaymentSlipController extends Controller
     {
         $filters = $request->only([
             'status',
-            'provider',
             'payment_method',
             'client_name',
-            'due_date_start',
-            'due_date_end',
+            'due_month',
+            'due_year',
         ]);
 
         return Inertia::render('Admin/Financeiro/Pagamento/Index/Page', [
             'payments' => $repository->paginate($filters, 20),
             'filters' => $filters,
-            'statuses' => ['pending', 'generated', 'paid', 'cancelled', 'failed', 'expired', 'refunded'],
-            'providers' => ['mercado_pago'],
-            'paymentMethods' => ['boleto', 'pix'],
+            'summary' => $repository->summary(),
         ]);
     }
 

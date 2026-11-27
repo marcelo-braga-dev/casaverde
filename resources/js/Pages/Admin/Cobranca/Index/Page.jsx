@@ -22,6 +22,7 @@ import {
 import Grid from "@mui/material/Grid2";
 import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 import ViewToggle from '@/Components/Kanban/ViewToggle';
+import ChargePanelDrawer from '@/Components/Cobranca/ChargePanelDrawer';
 
 const statusLabels = {
     draft: "Rascunho",
@@ -89,6 +90,7 @@ export default function Page({
     const [selected, setSelected] = useState([]);
     const [newDueDate, setNewDueDate] = useState("");
     const [opening, setOpening] = useState(false);
+    const [panelId, setPanelId] = useState(null);
 
     const selectedVisible = selected.filter((id) => draftIds.includes(id));
     const selectedRows = rows.filter((c) => selectedVisible.includes(c.id));
@@ -137,7 +139,7 @@ export default function Page({
     }
 
     return (
-        <Layout titlePage="Cobranças" menu="financeiro" subMenu="financeiro-cobrancas" actions={<ViewToggle value="list" boardHref={route('admin.financeiro.cobrancas.quadro')} listHref={route('admin.financeiro.cobrancas.index')} />}>
+        <Layout titlePage="Cobranças" menu="financeiro" subMenu="financeiro-cobrancas" actions={<ViewToggle value="list" boardHref={route('admin.financeiro.cobrancas.quadro')} listHref={route('admin.financeiro.cobrancas.index')} slipsHref={route('admin.financeiro.pagamentos.index')} />}>
             <Head title="Cobranças" />
 
             <Stack spacing={3}>
@@ -325,7 +327,7 @@ export default function Page({
                             <TableBody>
                                 {rows.length > 0 ? (
                                     rows.map((charge) => (
-                                        <ClickableTableRow key={charge.id} selected={selectedVisible.includes(charge.id)} href={route("admin.financeiro.cobrancas.show", charge.id)}>
+                                        <ClickableTableRow key={charge.id} selected={selectedVisible.includes(charge.id)} onOpen={() => setPanelId(charge.id)}>
                                             <TableCell padding="checkbox">
                                                 {charge.status === "draft" && (
                                                     <Checkbox
@@ -421,6 +423,7 @@ export default function Page({
                     </CardContent>
                 </Card>
             </Stack>
+            <ChargePanelDrawer chargeId={panelId} onClose={() => setPanelId(null)} />
         </Layout>
     );
 }

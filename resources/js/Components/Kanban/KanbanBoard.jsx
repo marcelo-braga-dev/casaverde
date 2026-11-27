@@ -35,7 +35,7 @@ function writeCollapsed(key, value) {
     try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignora */ }
 }
 
-function DraggableItem({ item, statusKey, stage, children }) {
+function DraggableItem({ item, statusKey, stage, onClick, children }) {
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: item.id, data: { status: item[statusKey] } });
 
     return (
@@ -43,6 +43,11 @@ function DraggableItem({ item, statusKey, stage, children }) {
             ref={setNodeRef}
             {...listeners}
             {...attributes}
+            onClick={onClick ? (event) => {
+                // Botões e links dentro do cartão seguem o próprio comportamento.
+                if (event.target.closest('button, a, input, [role="button"]:not([aria-roledescription])')) return;
+                onClick(item);
+            } : undefined}
             sx={{
                 cursor: 'grab',
                 opacity: isDragging ? 0.35 : 1,
@@ -80,6 +85,7 @@ export default function KanbanBoard({
     moveUrl,
     moveRequest,
     canMove = () => true,
+    onItemClick,
     renderCard,
     columnSummary,
     actions = () => [],
@@ -212,7 +218,7 @@ export default function KanbanBoard({
                             emptyText={emptyText}
                         >
                             {byStage[stage.value].map((item) => (
-                                <DraggableItem key={item.id} item={item} statusKey={statusKey} stage={stage}>
+                                <DraggableItem key={item.id} item={item} statusKey={statusKey} stage={stage} onClick={onItemClick}>
                                     {renderCard(item, stage, { dragging: false, onMenu: openMenu(item) })}
                                 </DraggableItem>
                             ))}

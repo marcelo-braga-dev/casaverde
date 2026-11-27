@@ -10,12 +10,17 @@ function hasSelectedText() {
 }
 
 // Linha de tabela que abre o registro ao ser clicada, mantendo o botão de ação da linha.
-export default function ClickableTableRow({ href, children, sx, onClick, onKeyDown, ...props }) {
-    if (!href) {
+// Com onOpen, o clique chama a função (ex.: abrir um painel lateral) em vez de navegar.
+export default function ClickableTableRow({ href, onOpen, children, sx, onClick, onKeyDown, ...props }) {
+    if (!href && !onOpen) {
         return <TableRow hover sx={sx} onClick={onClick} onKeyDown={onKeyDown} {...props}>{children}</TableRow>;
     }
 
     const open = (event) => {
+        if (onOpen) {
+            onOpen(event);
+            return;
+        }
         if (event.metaKey || event.ctrlKey || event.button === 1) {
             window.open(href, '_blank', 'noopener');
             return;
@@ -30,7 +35,7 @@ export default function ClickableTableRow({ href, children, sx, onClick, onKeyDo
     };
 
     const handleAuxClick = (event) => {
-        if (event.button !== 1 || event.target.closest(INTERACTIVE)) return;
+        if (onOpen || event.button !== 1 || event.target.closest(INTERACTIVE)) return;
         event.preventDefault();
         open(event);
     };

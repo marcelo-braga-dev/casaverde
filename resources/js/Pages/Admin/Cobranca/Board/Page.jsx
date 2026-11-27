@@ -1,7 +1,12 @@
-import { Link } from '@inertiajs/react';
-import { Button, Stack } from '@mui/material';
+import { useMemo, useState } from 'react';
+import { Button, Stack, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
 import {
     IconAlertTriangle,
+    IconCheck,
+    IconCopy,
+    IconFileText,
+    IconQrcode,
+    IconSparkles,
     IconBrandWhatsapp,
     IconCalendarDue,
     IconCircleCheck,
@@ -20,6 +25,8 @@ import KanbanFilters from '@/Components/Kanban/KanbanFilters';
 import KanbanSummary from '@/Components/Kanban/KanbanSummary';
 import { MONTH_OPTIONS, formatMoney, yearOptions } from '@/Components/Kanban/format';
 import ViewToggle from '@/Components/Kanban/ViewToggle';
+import ChargePanelDrawer from '@/Components/Cobranca/ChargePanelDrawer';
+import BatchGenerateDialog from '@/Components/Cobranca/BatchGenerateDialog';
 
 const PAYABLE = ['open', 'overdue'];
 
@@ -58,11 +65,61 @@ function dueFooter(charge) {
     return <CardFooterNote icon={IconCalendarDue}>Vence {charge.due_date}</CardFooterNote>;
 }
 
+const hasQuickAction = (charge) => PAYABLE.includes(charge.status) && charge.slip
+    && (charge.slip.state !== 'active' || charge.slip.pix_copy_paste || charge.slip.has_pdf);
+
+// Botões do próprio cartão para o que mais se faz no dia a dia; o resto fica no painel lateral.
+function QuickActions({ charge, onGenerate, copied, onCopy }) {
+    const btn = { size: 'small', variant: 'outlined', sx: { py: 0.25, px: 1, minWidth: 0, fontSize: '0.72rem', fontWeight: 700 } };
+    if (!PAYABLE.includes(charge.status) || !charge.slip) return null;
+
+    if (charge.slip.state !== 'active') {
+        return (
+            <Button {...btn} variant="contained" color={charge.slip.state === 'expired' ? 'error' : 'primary'} startIcon={<IconQrcode size={14} />} onClick={() => onGenerate(charge)}>
+                {charge.slip.state === 'expired' ? 'Gerar novo Pix' : 'Gerar Pix'}
+            </Button>
+        );
+    }
+
+    return (
+        <>
+            {charge.slip.pix_copy_paste && (
+                <Button {...btn} color={copied === charge.id ? 'success' : 'primary'} startIcon={copied === charge.id ? <IconCheck size={14} /> : <IconCopy size={14} />} onClick={() => onCopy(charge)}>
+                    {copied === charge.id ? 'Copiado' : 'Copiar Pix'}
+                </Button>
+            )}
+            {charge.slip.has_pdf && (
+                <Button {...btn} component="a" href={route('admin.financeiro.pagamentos.boleto-pdf', charge.slip.id)} target="_blank" rel="noopener" startIcon={<IconFileText size={14} />}>
+                    PDF
+                </Button>
+            )}
+        </>
+    );
+}
+
 export default function ChargeBoardPage({ stages, charges, filters = {}, consultores = [], closedVisibleDays }) {
     const showConsultor = consultores.length > 0;
+    const [panel, setPanel] = useState(null);
+    const [batchOpen, setBatchOpen] = useState(false);
+    const [paymentFilter, setPaymentFilter] = useState('all');
+    const [copied, setCopied] = useState(null);
+
+    const copyPix = async (charge) => {
+        try {
+            await navigator.clipboard.writeText(charge.slip.pix_copy_paste);
+            setCopied(charge.id);
+            setTimeout(() => setCopied(null), 2000);
+        } catch { /* navegador sem permissão */ }
+    };
+
+    const visibleCharges = useMemo(() => {
+        if (paymentFilter === 'all') return charges;
+        return charges.filter((charge) => PAYABLE.includes(charge.status) && charge.slip?.state === paymentFilter);
+    }, [charges, paymentFilter]);
     const receivable = charges.filter((charge) => PAYABLE.includes(charge.status));
     const overdue = charges.filter((charge) => charge.status === 'overdue');
     const withoutSlip = receivable.filter((charge) => charge.slip && charge.slip.state !== 'active');
+    const expiredSlip = withoutSlip.filter((charge) => charge.slip.state === 'expired');
     const drafts = charges.filter((charge) => charge.status === 'draft');
 
     const confirmMove = (charge, from, to) => {
@@ -150,9 +207,21 @@ export default function ChargeBoardPage({ stages, charges, filters = {}, consult
             titlePage="Cobranças"
             menu="financeiro"
             subMenu="financeiro-cobrancas"
-            subtitle="Do rascunho ao pagamento. Arraste para abrir, registrar pagamento ou cancelar."
+            subtitle="Do rascunho ao pagamento. Clique no cartão para ver o boleto/Pix e cobrar; arraste para mudar o status."
             actions={(
-                <ViewToggle value="board" boardHref={route('admin.financeiro.cobrancas.quadro')} listHref={route('admin.financeiro.cobrancas.index')} />
+                <Stack direction="row" gap={1} flexWrap="wrap">
+                    {withoutSlip.length > 0 && (
+                        <Button variant="contained" startIcon={<IconSparkles size={18} />} onClick={() => setBatchOpen(true)}>
+                            Gerar Pix em lote ({withoutSlip.length})
+                        </Button>
+                    )}
+                    <ViewToggle
+                        value="board"
+                        boardHref={route('admin.financeiro.cobrancas.quadro')}
+                        listHref={route('admin.financeiro.cobrancas.index')}
+                        slipsHref={route('admin.financeiro.pagamentos.index')}
+                    />
+                </Stack>
             )}
         >
             <Stack gap={2.5}>
@@ -175,12 +244,25 @@ export default function ChargeBoardPage({ stages, charges, filters = {}, consult
                         { key: 'reference_month', label: 'Mês', options: MONTH_OPTIONS, allLabel: 'Todos os meses' },
                         { key: 'reference_year', label: 'Ano', options: yearOptions(), allLabel: 'Todos', minWidth: 110 },
                     ]}
-                    countLabel={`${charges.length} cobrança${charges.length === 1 ? '' : 's'} no quadro`}
-                />
+                    countLabel={`${visibleCharges.length} cobrança${visibleCharges.length === 1 ? '' : 's'} no quadro`}
+                >
+                    <ToggleButtonGroup
+                        size="small"
+                        exclusive
+                        value={paymentFilter}
+                        onChange={(_, value) => value && setPaymentFilter(value)}
+                        sx={{ '& .MuiToggleButton-root': { px: 1.5, fontWeight: 700, textTransform: 'none' } }}
+                    >
+                        <ToggleButton value="all">Todas</ToggleButton>
+                        <Tooltip title="Em aberto ou vencidas, sem boleto/Pix gerado"><ToggleButton value="missing">Sem boleto/Pix · {withoutSlip.length - expiredSlip.length}</ToggleButton></Tooltip>
+                        <Tooltip title="O boleto/Pix venceu e precisa de um novo"><ToggleButton value="expired">Boleto vencido · {expiredSlip.length}</ToggleButton></Tooltip>
+                    </ToggleButtonGroup>
+                </KanbanFilters>
 
                 <KanbanBoard
                     stages={stages}
-                    items={charges}
+                    items={visibleCharges}
+                    onItemClick={(charge) => setPanel({ id: charge.id })}
                     storageKey="kanban-cobrancas-collapsed"
                     canMove={(charge, from, to) => (TRANSITIONS[from] ?? []).includes(to)}
                     moveRequest={moveRequest}
@@ -188,7 +270,7 @@ export default function ChargeBoardPage({ stages, charges, filters = {}, consult
                     emptyText="Nenhuma cobrança aqui"
                     columnSummary={(items) => (items.length ? formatMoney(sum(items)) : null)}
                     actions={(charge) => [
-                        { label: 'Abrir cobrança', icon: IconExternalLink, href: route('admin.financeiro.cobrancas.show', charge.id) },
+                        { label: 'Página da cobrança', icon: IconExternalLink, href: route('admin.financeiro.cobrancas.show', charge.id) },
                         charge.status !== 'cancelled' && {
                             label: 'Mensagem no WhatsApp',
                             icon: IconBrandWhatsapp,
@@ -208,9 +290,10 @@ export default function ChargeBoardPage({ stages, charges, filters = {}, consult
                                 charge.slip && {
                                     icon: charge.slip.state === 'active' ? IconCircleCheck : IconAlertTriangle,
                                     label: charge.slip.label,
-                                    title: charge.slip.state === 'active' ? 'Cliente já tem como pagar' : 'Gere o boleto/Pix na tela da cobrança',
+                                    title: charge.slip.state === 'active' ? 'Cliente já tem como pagar' : 'Gere o Pix ou boleto pelo botão do cartão',
                                 },
                             ]}
+                            quickActions={props.dragging || !hasQuickAction(charge) ? null : <QuickActions charge={charge} onGenerate={(item) => setPanel({ id: item.id, intent: 'pix' })} copied={copied} onCopy={copyPix} />}
                             stalled={charge.stalled}
                             footer={dueFooter(charge)}
                             owner={showConsultor ? charge.consultor : null}
@@ -218,6 +301,9 @@ export default function ChargeBoardPage({ stages, charges, filters = {}, consult
                     )}
                 />
             </Stack>
+
+            <ChargePanelDrawer chargeId={panel?.id ?? null} intent={panel?.intent ?? null} onClose={() => setPanel(null)} />
+            <BatchGenerateDialog open={batchOpen} charges={withoutSlip} onClose={() => setBatchOpen(false)} />
         </Layout>
     );
 }

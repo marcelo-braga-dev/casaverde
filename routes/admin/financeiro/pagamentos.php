@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\Pagamento\CancelPaymentSlipController;
 use App\Http\Controllers\Admin\Pagamento\DownloadPaymentSlipPdfController;
 use App\Http\Controllers\Admin\Pagamento\GeneratePaymentSlipController;
+use App\Http\Controllers\Admin\Pagamento\GeneratePaymentSlipsBatchController;
 use App\Http\Controllers\Admin\Pagamento\PaymentProviderAccountController;
 use App\Http\Controllers\Admin\Pagamento\PaymentSlipController;
 use App\Http\Controllers\Admin\Pagamento\SyncPaymentSlipController;
@@ -12,6 +13,7 @@ Route::name('financeiro.pagamentos.')
     ->prefix('financeiro/pagamentos')
     ->group(function () {
         Route::get('/', [PaymentSlipController::class, 'index'])->name('index');
+        Route::post('/gerar-em-lote', [GeneratePaymentSlipsBatchController::class, 'store'])->name('generate-batch');
         Route::get('/{pagamento}', [PaymentSlipController::class, 'show'])->name('show');
 
         Route::get('/{pagamento}/boleto.pdf', [DownloadPaymentSlipPdfController::class, 'show'])

@@ -197,7 +197,8 @@ class GeneratePaymentSlipService
         return $slip;
     }
 
-    private function resolveAddress(CustomerCharge $charge): ?array
+    // Público: o painel da cobrança usa para avisar, antes de tentar, se o boleto é possível.
+    public function resolveAddress(CustomerCharge $charge): ?array
     {
         $userId = $charge->clientProfile?->platform_user_id;
 

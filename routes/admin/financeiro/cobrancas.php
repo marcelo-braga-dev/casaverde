@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\Cobranca\ApproveCustomerChargeController;
 use App\Http\Controllers\Admin\Cobranca\CancelCustomerChargeController;
 use App\Http\Controllers\Admin\Cobranca\ChargeBoardController;
+use App\Http\Controllers\Admin\Cobranca\ChargePanelController;
 use App\Http\Controllers\Admin\Cobranca\CustomerChargeAdjustmentController;
 use App\Http\Controllers\Admin\Cobranca\CustomerChargeController;
 use App\Http\Controllers\Admin\Cobranca\GenerateCustomerChargeFromBillController;
@@ -19,6 +20,7 @@ Route::name('financeiro.cobrancas.')
         Route::get('/quadro', ChargeBoardController::class)->name('quadro');
         Route::post('/abrir-em-lote', [OpenCustomerChargesController::class, 'store'])->name('open-batch');
         Route::get('/{cobranca}', [CustomerChargeController::class, 'show'])->name('show');
+        Route::get('/{cobranca}/painel', ChargePanelController::class)->name('painel');
 
         Route::post('/gerar-da-fatura/{fatura}', [GenerateCustomerChargeFromBillController::class, 'store'])
             ->middleware('role:admin')

@@ -47,7 +47,7 @@ class ChargeBoardService
             ->somenteMinhasCobrancas()
             ->with([
                 'clientProfile.consultor:id,name',
-                'paymentSlips' => fn ($q) => $q->latest('id')->select(['id', 'customer_charge_id', 'status', 'payment_method', 'due_date']),
+                'paymentSlips' => fn ($q) => $q->latest('id')->select(['id', 'customer_charge_id', 'provider', 'status', 'payment_method', 'due_date', 'pix_copy_paste', 'barcode', 'digitable_line']),
             ])
             ->when(! $hasPeriod, fn ($q) => $q->where(fn ($w) => $w
                 ->whereNotIn('status', CustomerChargeStatus::finalValues())
@@ -77,7 +77,14 @@ class ChargeBoardService
 
         $slip = match (true) {
             ! $payable => null,
-            $activeSlip !== null => ['state' => 'active', 'label' => ($activeSlip->payment_method === 'boleto' ? 'Boleto' : 'Pix').' emitido'],
+            $activeSlip !== null => [
+                'state' => 'active',
+                'label' => ($activeSlip->payment_method === 'boleto' ? 'Boleto' : 'Pix').' emitido',
+                'id' => $activeSlip->id,
+                'method' => $activeSlip->payment_method,
+                'pix_copy_paste' => $activeSlip->pix_copy_paste,
+                'has_pdf' => $activeSlip->provider === 'mercado_pago' && $activeSlip->barcode && $activeSlip->digitable_line,
+            ],
             $slips->contains('status', PaymentSlipStatus::EXPIRED->value) => ['state' => 'expired', 'label' => 'Boleto vencido, emitir novo'],
             default => ['state' => 'missing', 'label' => 'Sem boleto/Pix'],
         };

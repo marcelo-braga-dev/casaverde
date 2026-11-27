@@ -125,18 +125,8 @@ export const adminMenu = [
                 link: safeRoute('admin.financeiro.cobrancas.quadro'),
             },
             {
-                id: 'gestao-cobrancas',
-                title: 'Gestão de Cobranças',
-                link: safeRoute('admin.financeiro.management.index'),
-            },
-            {
-                id: 'financeiro-pagamentos',
-                title: 'Pagamentos',
-                link: safeRoute('admin.financeiro.pagamentos.index'),
-            },
-            {
                 id: 'financeiro-bancos',
-                title: 'Bancos',
+                title: 'Contas de pagamento',
                 link: safeRoute('admin.financeiro.payment-provider-accounts.index'),
             },
         ],
@@ -164,6 +154,11 @@ export const adminMenu = [
                 id: 'relatorios-financeiro',
                 title: 'Financeiro',
                 link: safeRoute('admin.relatorios.financeiro'),
+            },
+            {
+                id: 'relatorios-inadimplencia',
+                title: 'Inadimplência',
+                link: safeRoute('admin.financeiro.management.index'),
             },
             {
                 id: 'relatorios-cobrancas',
