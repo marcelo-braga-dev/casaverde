@@ -29,3 +29,15 @@ export const daysLabel = (days) => {
 export const formatNumber = (value, unit, digits = 0) => (value === null || value === undefined
     ? null
     : `${Number(value).toLocaleString('pt-BR', { maximumFractionDigits: digits })}${unit ? ` ${unit}` : ''}`);
+
+export const MONTH_OPTIONS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
+    .map((label, index) => ({ value: index + 1, label }));
+
+export const yearOptions = (span = 3) => {
+    const current = new Date().getFullYear();
+    return Array.from({ length: span + 1 }, (_, index) => ({ value: current - index, label: String(current - index) }));
+};
+
+export const formatMoney = (value) => (value === null || value === undefined
+    ? null
+    : Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));

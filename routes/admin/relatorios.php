@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\Fatura\BillBoardController;
 use App\Http\Controllers\Admin\Relatorio\BillReportController;
 use App\Http\Controllers\Admin\Relatorio\ChargeReportController;
 use App\Http\Controllers\Admin\Relatorio\ClientReportController;
@@ -54,6 +55,9 @@ Route::name('relatorios.')
             // Consultor perdeu o acesso a faturas de propósito (ConsultorBillAccessRevokedTest).
             Route::get('/faturas', BillReportController::class)
                 ->name('faturas');
+
+            Route::get('/faturas/quadro', BillBoardController::class)
+                ->name('faturas.quadro');
 
             Route::get('/faturas/export', ExportBillReportController::class)
                 ->name('faturas.export');

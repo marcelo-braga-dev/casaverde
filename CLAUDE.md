@@ -343,7 +343,9 @@ resources/js/
 
 Menu construído com base em `auth.user.role_name` — segurança real sempre no backend. O quadro (kanban) de cada domínio é sempre o primeiro submenu (Clientes, Produtores, Usinas).
 
-Quadros kanban (Clientes, Produtores, Onboarding de Usinas) usam `Components/Kanban/` (`KanbanBoard`, `KanbanCard`, `KanbanColumn`, `KanbanFilters`, `KanbanSummary`): arrastar e soltar, menu ⋮ com "Mover para", colunas recolhíveis, confirmação e atualização otimista. Novo quadro deve reutilizá-los.
+Quadros kanban (Clientes, Produtores, Onboarding de Usinas, Faturas, Cobranças) usam `Components/Kanban/` (`KanbanBoard`, `KanbanCard`, `KanbanColumn`, `KanbanFilters`, `KanbanSummary`, `KanbanMoveDialog`): arrastar e soltar, menu ⋮ com "Mover para", colunas recolhíveis e atualização otimista. `canMove` limita as transições (colunas inválidas ficam apagadas) e `confirmMove` abre um popup que pede o que a mudança exigir (vencimento, motivo, valor) em vez de mandar para a página; `moveRequest` aponta cada transição para o endpoint/service já existente (pode encadear requisições). Novo quadro deve reutilizá-los.
+- Quadro de Faturas (`admin.relatorios.faturas.quadro`, só admin, `BillBoardService`): colunas pelo fluxo — com pendências → prontas → aprovadas sem cobrança → cobrança gerada. Aprovar usa `ApproveConcessionaireBillService`; divergências são resolvidas no popup; "gerar cobrança" usa `generate-from-bill` com `stay=1` (volta para o quadro).
+- Quadro de Cobranças (`admin.financeiro.cobrancas.quadro`, admin + consultor pela carteira, `ChargeBoardService`): abrir (com novo vencimento/acréscimo no popup, via `open-batch`/`adjustments`), reabrir vencida com novo vencimento (`update-due-date`), marcar vencida, paga e cancelada pelos endpoints existentes. Pagas/canceladas ficam 30 dias no quadro.
 
 ---
 

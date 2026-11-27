@@ -25,6 +25,7 @@ export default function KanbanCard({
     daysInStage = null,
     stalled = false,
     owner,
+    footer,
     dragging = false,
     onMenu,
 }) {
@@ -83,12 +84,12 @@ export default function KanbanCard({
 
             <Divider />
             <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ px: 1.5, pl: 2, py: 0.9, bgcolor: (theme) => alpha(theme.palette.text.primary, 0.02) }}>
-                {daysInStage !== null ? (
+                {footer ?? (daysInStage !== null ? (
                     <Stack direction="row" alignItems="center" gap={0.5} sx={{ color: stalled ? 'warning.dark' : 'text.secondary', fontSize: '0.7rem', fontWeight: 700 }}>
                         {stalled ? <IconAlertTriangle size={14} /> : <IconClockHour4 size={14} />}
                         {stalled ? `Parado há ${daysLabel(daysInStage)}` : `${daysLabel(daysInStage)} na etapa`}
                     </Stack>
-                ) : <span />}
+                ) : <span />)}
                 {owner && (
                     <Tooltip title={`Consultor: ${owner}`} arrow>
                         <Avatar sx={{ width: 22, height: 22, fontSize: '0.6rem', fontWeight: 800, bgcolor: 'grey.200', color: 'grey.800' }}>
@@ -98,6 +99,16 @@ export default function KanbanCard({
                 )}
             </Stack>
         </Box>
+    );
+}
+
+export function CardFooterNote({ icon: Icon, children, tone = 'default' }) {
+    const color = { default: 'text.secondary', warning: 'warning.dark', error: 'error.main', success: 'success.dark' }[tone];
+    return (
+        <Stack direction="row" alignItems="center" gap={0.5} sx={{ color, fontSize: '0.7rem', fontWeight: 700, minWidth: 0 }}>
+            {Icon && <Icon size={14} />}
+            <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{children}</Box>
+        </Stack>
     );
 }
 

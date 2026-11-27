@@ -5,6 +5,7 @@ import {
     IconFileText,
     IconHeadset,
     IconLayoutDashboard,
+    IconReportMoney,
     IconSolarPanel2,
     IconUserBolt,
     IconUsers,
@@ -109,6 +110,23 @@ export const consultorMenu = [
                 id: 'usinas-block',
                 title: 'Blocos de Usina',
                 link: safeRoute('consultor.producer.usina-blocks.index'),
+            },
+        ],
+    },
+    {
+        title: 'Financeiro',
+        icon: <IconReportMoney />,
+        id: 'financeiro',
+        subItems: [
+            {
+                id: 'financeiro-cobrancas-quadro',
+                title: 'Quadro de Cobranças',
+                link: safeRoute('admin.financeiro.cobrancas.quadro'),
+            },
+            {
+                id: 'financeiro-cobrancas',
+                title: 'Cobranças',
+                link: safeRoute('admin.financeiro.cobrancas.index'),
             },
         ],
     },

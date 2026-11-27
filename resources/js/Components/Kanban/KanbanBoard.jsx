@@ -2,11 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import {
     Box,
-    Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
     Divider,
     ListItemIcon,
     ListItemText,
@@ -26,6 +21,7 @@ import {
 } from '@dnd-kit/core';
 import { IconArrowRight } from '@tabler/icons-react';
 import KanbanColumn from './KanbanColumn';
+import KanbanMoveDialog from './KanbanMoveDialog';
 
 function readCollapsed(key, stages) {
     try {
@@ -65,8 +61,14 @@ function DraggableItem({ item, statusKey, stage, children }) {
  * atualização otimista e confirmação opcional antes de mover.
  *
  * - renderCard(item, stage, { dragging, onMenu }) desenha o cartão (KanbanCard).
- * - moveUrl(item) e payloadKey definem o PATCH enviado ao mover.
- * - confirmMove(item, from, to) devolve { message, danger } para pedir confirmação, ou null.
+ * - moveUrl(item) e payloadKey definem o PATCH enviado ao mover; moveRequest(item, to, values)
+ *   substitui por { method, url, data } quando cada transição tem seu próprio endpoint.
+ * - canMove(item, from, to) diz se a transição é permitida (colunas inválidas ficam apagadas).
+ * - confirmMove(item, from, to) devolve null (move direto) ou a configuração do popup:
+ *   { title, message, body, fields: [{ name, label, type, required, min, helperText }], danger,
+ *   confirmLabel, confirmDisabled, hideConfirm }. É recalculado com o cartão atualizado enquanto
+ *   o popup está aberto (ex.: pendência resolvida dentro do próprio popup libera o botão).
+ * - moveRequest pode devolver uma lista de requisições, enviadas em sequência.
  * - actions(item) devolve [{ label, icon, href, external }] para o menu ⋮.
  */
 export default function KanbanBoard({
@@ -76,6 +78,8 @@ export default function KanbanBoard({
     payloadKey = 'status',
     storageKey,
     moveUrl,
+    moveRequest,
+    canMove = () => true,
     renderCard,
     columnSummary,
     actions = () => [],
@@ -85,6 +89,7 @@ export default function KanbanBoard({
     const [overrides, setOverrides] = useState({});
     const [activeId, setActiveId] = useState(null);
     const [pending, setPending] = useState(null);
+    const [values, setValues] = useState({});
     const [menu, setMenu] = useState(null);
     const [collapsed, setCollapsed] = useState(() => readCollapsed(storageKey, stages));
 
@@ -112,23 +117,51 @@ export default function KanbanBoard({
     const stageOf = (value) => stages.find((stage) => stage.value === value);
     const activeItem = board.find((item) => item.id === activeId);
 
-    const commitMove = (item, status) => {
-        setOverrides((current) => ({ ...current, [item.id]: status }));
-        router.patch(moveUrl(item), { [payloadKey]: status }, {
+    const allowed = (item, status) => Boolean(status) && item[statusKey] !== status && canMove(item, item[statusKey], status);
+
+    const send = (requests) => {
+        const [request, ...rest] = requests;
+        router[request.method ?? 'patch'](request.url, request.data ?? {}, {
             preserveScroll: true,
             preserveState: true,
-            onFinish: () => setOverrides({}),
+            // A próxima etapa só segue se a anterior não voltou com erro.
+            onSuccess: (page) => { if (rest.length && !page.props?.flash?.error) send(rest); },
+            onFinish: () => { if (!rest.length) setOverrides({}); },
+            onError: () => setOverrides({}),
         });
     };
 
+    const commitMove = (item, status, data = {}) => {
+        const request = moveRequest
+            ? moveRequest(item, status, data)
+            : { method: 'patch', url: moveUrl(item), data: { [payloadKey]: status } };
+        setOverrides((current) => ({ ...current, [item.id]: status }));
+        send(Array.isArray(request) ? request : [request]);
+    };
+
     const requestMove = (item, status) => {
-        if (!status || item[statusKey] === status) return;
-        const confirmation = confirmMove(item, item[statusKey], status);
-        if (confirmation) {
-            setPending({ item, status, ...confirmation });
+        if (!allowed(item, status)) return;
+        if (confirmMove(item, item[statusKey], status)) {
+            setValues({});
+            setPending({ itemId: item.id, status });
             return;
         }
         commitMove(item, status);
+    };
+
+    const pendingItem = pending ? items.find((item) => item.id === pending.itemId) : null;
+    const confirmation = pendingItem ? confirmMove(pendingItem, pendingItem[statusKey], pending.status) : null;
+
+    useEffect(() => {
+        // O cartão saiu do quadro ou já mudou de coluna enquanto o popup estava aberto.
+        if (pending && (!pendingItem || pendingItem[statusKey] === pending.status)) setPending(null);
+    }, [pending, pendingItem, statusKey]);
+
+    const confirmPending = () => {
+        const fields = confirmation.fields ?? (confirmation.field ? [confirmation.field] : []);
+        const data = Object.fromEntries(fields.map((field) => [field.name, values[field.name] === '' || values[field.name] === undefined ? null : values[field.name]]));
+        commitMove(pendingItem, pending.status, data);
+        setPending(null);
     };
 
     const handleDragEnd = ({ active, over }) => {
@@ -174,6 +207,7 @@ export default function KanbanBoard({
                             items={byStage[stage.value]}
                             summary={columnSummary?.(byStage[stage.value], stage)}
                             collapsed={collapsed.includes(stage.value)}
+                            disabled={Boolean(activeItem) && activeItem[statusKey] !== stage.value && !allowed(activeItem, stage.value)}
                             onToggle={() => toggleCollapsed(stage.value)}
                             emptyText={emptyText}
                         >
@@ -217,7 +251,10 @@ export default function KanbanBoard({
                 <Typography sx={{ px: 2, py: 0.5, fontSize: '0.7rem', fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                     Mover para
                 </Typography>
-                {menuItem && stages.filter((stage) => stage.value !== menuItem[statusKey]).map((stage) => (
+                {menuItem && stages.filter((stage) => allowed(menuItem, stage.value)).length === 0 && (
+                    <Typography sx={{ px: 2, pb: 1, fontSize: '0.8rem', color: 'text.secondary' }}>Nenhuma mudança disponível</Typography>
+                )}
+                {menuItem && stages.filter((stage) => allowed(menuItem, stage.value)).map((stage) => (
                     <MenuItem key={stage.value} onClick={() => { setMenu(null); requestMove(menuItem, stage.value); }}>
                         <ListItemIcon><Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: stage.color, ml: 0.5 }} /></ListItemIcon>
                         <ListItemText>{stage.label}</ListItemText>
@@ -226,26 +263,16 @@ export default function KanbanBoard({
                 ))}
             </Menu>
 
-            <Dialog open={Boolean(pending)} onClose={() => setPending(null)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
-                {pending && (
-                    <>
-                        <DialogTitle sx={{ fontWeight: 900 }}>Mover para {stageOf(pending.status)?.label}?</DialogTitle>
-                        <DialogContent>
-                            <Typography color="text.secondary">{pending.message}</Typography>
-                        </DialogContent>
-                        <DialogActions sx={{ px: 3, pb: 2.5 }}>
-                            <Button onClick={() => setPending(null)}>Cancelar</Button>
-                            <Button
-                                variant="contained"
-                                color={pending.danger ? 'error' : 'primary'}
-                                onClick={() => { commitMove(pending.item, pending.status); setPending(null); }}
-                            >
-                                Confirmar
-                            </Button>
-                        </DialogActions>
-                    </>
-                )}
-            </Dialog>
+            <KanbanMoveDialog
+                open={Boolean(pending && confirmation)}
+                from={pendingItem ? stageOf(pendingItem[statusKey]) : null}
+                to={pending ? stageOf(pending.status) : null}
+                confirmation={confirmation}
+                values={values}
+                onChange={setValues}
+                onCancel={() => setPending(null)}
+                onConfirm={confirmPending}
+            />
         </>
     );
 }

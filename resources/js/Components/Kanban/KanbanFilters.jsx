@@ -5,14 +5,14 @@ import { IconSearch, IconX } from '@tabler/icons-react';
 
 const clean = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== '' && value !== null && value !== undefined));
 
-export default function KanbanFilters({ routeName, filters = {}, searchPlaceholder, showTipoPessoa = false, consultores = [], countLabel, children }) {
-    const [search, setSearch] = useState(filters.search ?? '');
+export default function KanbanFilters({ routeName, filters = {}, searchKey = 'search', searchPlaceholder, showTipoPessoa = false, consultores = [], selects = [], countLabel, children }) {
+    const [search, setSearch] = useState(filters[searchKey] ?? '');
 
     const apply = (next) => router.get(route(routeName), clean({ ...filters, ...next }), { preserveState: true, preserveScroll: true, replace: true });
 
     useEffect(() => {
-        if ((filters.search ?? '') === search) return undefined;
-        const timer = setTimeout(() => apply({ search }), 400);
+        if ((filters[searchKey] ?? '') === search) return undefined;
+        const timer = setTimeout(() => apply({ [searchKey]: search }), 400);
         return () => clearTimeout(timer);
     }, [search]);
 
@@ -55,6 +55,20 @@ export default function KanbanFilters({ routeName, filters = {}, searchPlacehold
                         {consultores.map((consultor) => <MenuItem key={consultor.id} value={String(consultor.id)}>{consultor.name}</MenuItem>)}
                     </TextField>
                 )}
+                {selects.map((select) => (
+                    <TextField
+                        key={select.key}
+                        select
+                        size="small"
+                        label={select.label}
+                        value={filters[select.key] ?? ''}
+                        onChange={(event) => apply({ [select.key]: event.target.value })}
+                        sx={{ minWidth: select.minWidth ?? 150 }}
+                    >
+                        <MenuItem value="">{select.allLabel ?? 'Todos'}</MenuItem>
+                        {select.options.map((option) => <MenuItem key={option.value} value={String(option.value)}>{option.label}</MenuItem>)}
+                    </TextField>
+                ))}
                 {children}
                 {hasFilters && (
                     <Button size="small" startIcon={<IconX size={16} />} onClick={() => { setSearch(''); router.get(route(routeName), {}, { preserveScroll: true, replace: true }); }}>

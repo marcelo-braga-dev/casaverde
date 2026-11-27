@@ -2,8 +2,8 @@ import { Box, IconButton, Stack, Tooltip, Typography, alpha } from '@mui/materia
 import { useDroppable } from '@dnd-kit/core';
 import { IconChevronLeft, IconChevronRight, IconInbox } from '@tabler/icons-react';
 
-export default function KanbanColumn({ stage, items, summary, collapsed, onToggle, emptyText = 'Arraste um cartão para cá', children }) {
-    const { setNodeRef, isOver } = useDroppable({ id: stage.value });
+export default function KanbanColumn({ stage, items, summary, collapsed, onToggle, disabled = false, emptyText = 'Arraste um cartão para cá', children }) {
+    const { setNodeRef, isOver } = useDroppable({ id: stage.value, disabled });
     const stalled = items.filter((item) => item.stalled).length;
 
     if (collapsed) {
@@ -15,6 +15,7 @@ export default function KanbanColumn({ stage, items, summary, collapsed, onToggl
                 aria-label={`Expandir ${stage.label}`}
                 sx={{
                     width: 56, flexShrink: 0, cursor: 'pointer', borderRadius: 3,
+                opacity: disabled ? 0.4 : 1, transition: 'opacity 150ms',
                     border: '1px dashed', borderColor: isOver ? stage.color : 'divider',
                     bgcolor: isOver ? alpha(stage.color, 0.08) : (theme) => alpha(theme.palette.text.primary, 0.025),
                     display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, py: 1.5,
@@ -37,6 +38,7 @@ export default function KanbanColumn({ stage, items, summary, collapsed, onToggl
         <Box
             sx={{
                 width: { xs: '86vw', sm: 300 }, maxWidth: 320, flexShrink: 0, scrollSnapAlign: 'start',
+                opacity: disabled ? 0.4 : 1, transition: 'opacity 150ms',
                 display: 'flex', flexDirection: 'column', borderRadius: 3,
                 bgcolor: (theme) => alpha(theme.palette.text.primary, 0.03),
                 border: '1px solid', borderColor: 'divider',

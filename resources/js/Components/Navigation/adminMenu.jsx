@@ -125,6 +125,16 @@ export const adminMenu = [
         id: 'financeiro',
         subItems: [
             {
+                id: 'financeiro-faturas-quadro',
+                title: 'Quadro de Faturas',
+                link: safeRoute('admin.relatorios.faturas.quadro'),
+            },
+            {
+                id: 'financeiro-cobrancas-quadro',
+                title: 'Quadro de Cobranças',
+                link: safeRoute('admin.financeiro.cobrancas.quadro'),
+            },
+            {
                 id: 'financeiro-faturas',
                 title: 'Faturas de Concessionárias',
                 link: safeRoute('admin.relatorios.faturas'),
