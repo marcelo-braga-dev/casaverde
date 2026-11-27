@@ -317,15 +317,11 @@ export default function Page({ payment }) {
                                         />
                                         <InfoRow
                                             label="Gerado em"
-                                            value={payment.generated_at
-                                                ? new Date(payment.generated_at).toLocaleString("pt-BR")
-                                                : "—"}
+                                            value={payment.generated_at || "—"}
                                         />
                                         <InfoRow
                                             label="Pago em"
-                                            value={payment.paid_at
-                                                ? new Date(payment.paid_at).toLocaleString("pt-BR")
-                                                : "—"}
+                                            value={payment.paid_at || "—"}
                                         />
                                     </Stack>
 
@@ -456,9 +452,7 @@ export default function Page({ payment }) {
                                                                 </TableCell>
                                                                 <TableCell>
                                                                     <Typography variant="caption" color="text.secondary">
-                                                                        {transaction.paid_at
-                                                                            ? new Date(transaction.paid_at).toLocaleString("pt-BR")
-                                                                            : "—"}
+                                                                        {transaction.paid_at || "—"}
                                                                     </Typography>
                                                                 </TableCell>
                                                             </TableRow>

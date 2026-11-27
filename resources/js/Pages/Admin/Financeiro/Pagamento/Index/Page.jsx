@@ -328,7 +328,7 @@ export default function Page({
                                                             startIcon={<IconFileText size={16} />}
                                                             sx={{ bgcolor: "var(--cv-primary-darker)", "&:hover": { bgcolor: "var(--cv-primary-darker)", filter: "brightness(0.9)" } }}
                                                         >
-                                                            Boleto CV
+                                                            Boleto (PDF)
                                                         </Button>
                                                     )}
 

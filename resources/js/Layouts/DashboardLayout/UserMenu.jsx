@@ -15,7 +15,7 @@ export default function UserMenu({ user }) {
             .slice(0, 2)
             .join('')
             .toUpperCase()
-        : 'CV';
+        : '?';
 
     function handleLogout() {
         router.post(route('logout'));

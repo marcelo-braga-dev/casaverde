@@ -11,6 +11,7 @@ import useBrandName from '@/Hooks/useBrandName';
 
 export default function DashboardSidebar({ drawerWidth }) {
     const brandName = useBrandName();
+    const brandInitials = brandName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
     const { auth } = usePage().props;
     const roleId = Number(auth?.user?.role_id);
 
@@ -79,7 +80,7 @@ export default function DashboardSidebar({ drawerWidth }) {
                                 fontSize: 18,
                             }}
                         >
-                            CV
+                            {brandInitials}
                         </Box>
 
                         <Box>
