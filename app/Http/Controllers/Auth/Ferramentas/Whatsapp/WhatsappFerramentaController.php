@@ -3,14 +3,13 @@
 namespace App\Http\Controllers\Auth\Ferramentas\Whatsapp;
 
 use App\Http\Controllers\Controller;
-use App\Services\WhatsApp\WhatsAppWorkspaceService;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
+// Prévia da integração com o WhatsApp Business: conversas fictícias, sem dados reais.
 class WhatsappFerramentaController extends Controller
 {
-    public function index(Request $request, WhatsAppWorkspaceService $service)
+    public function index()
     {
-        return Inertia::render('Auth/Ferramentas/Whatsapp/Chat/Page', $service->build($request->user()));
+        return Inertia::render('Auth/Ferramentas/Whatsapp/Chat/Page');
     }
 }

@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import {
     Alert,
     Box,
+    ButtonBase,
     Button,
     Chip,
     InputAdornment,
@@ -10,8 +11,6 @@ import {
     Paper,
     Stack,
     TextField,
-    ToggleButton,
-    ToggleButtonGroup,
     Tooltip,
     Typography,
     alpha,
@@ -20,7 +19,13 @@ import {
     IconBrandWhatsapp,
     IconCheck,
     IconCircleCheck,
+    IconCurrencyReal,
+    IconAlertTriangle,
+    IconCalendarDue,
+    IconFileText,
+    IconUsers,
     IconCopy,
+    IconArrowRight,
     IconExternalLink,
     IconRefresh,
     IconSearch,
@@ -66,8 +71,80 @@ const phoneDigits = (phone) => {
 
 const formatMoney = (value) => (value === null || value === undefined ? null : Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
 
-export default function SendCenter({ queue, groups, contacts, templates, sender }) {
-    const [filter, setFilter] = useState(groups.find((group) => group.count > 0)?.key ?? 'contacts');
+const GROUP_ICONS = { overdue: IconAlertTriangle, due_soon: IconCalendarDue, paid: IconCurrencyReal, proposal: IconFileText, contacts: IconUsers };
+
+function GroupCards({ groups, queue, contacts, filter, sent, onSelect }) {
+    const cards = [
+        ...groups.map((group) => {
+            const items = queue.filter((item) => item.group === group.key);
+            const total = items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            return { ...group, pending: items.filter((item) => !sent.includes(item.key)).length, total };
+        }),
+        { key: 'contacts', label: 'Todos os contatos', color: '#475569', count: contacts.length, pending: null, total: 0 },
+    ];
+
+    return (
+        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', xl: 'repeat(5, minmax(0, 1fr))' } }}>
+            {cards.map((card) => {
+                const Icon = GROUP_ICONS[card.key] ?? IconUsers;
+                const active = filter === card.key;
+                return (
+                    <ButtonBase
+                        key={card.key}
+                        onClick={() => onSelect(card.key)}
+                        sx={{
+                            p: 1.75, borderRadius: 2, textAlign: 'left', justifyContent: 'flex-start', alignItems: 'stretch',
+                            border: '1px solid', borderColor: active ? card.color : 'divider',
+                            bgcolor: active ? alpha(card.color, 0.06) : 'background.paper',
+                            boxShadow: active ? `0 0 0 1px ${card.color}` : 'none',
+                            transition: 'border-color 150ms, background-color 150ms',
+                            '&:hover': { borderColor: card.color },
+                        }}
+                    >
+                        <Stack gap={1} sx={{ width: '100%' }}>
+                            <Stack direction="row" alignItems="center" justifyContent="space-between">
+                                <Box sx={{ width: 34, height: 34, borderRadius: 1.5, display: 'grid', placeItems: 'center', bgcolor: alpha(card.color, 0.12), color: card.color }}>
+                                    <Icon size={19} />
+                                </Box>
+                                <Typography sx={{ fontSize: '1.5rem', fontWeight: 900, lineHeight: 1 }}>{card.count}</Typography>
+                            </Stack>
+                            <Box>
+                                <Typography sx={{ fontWeight: 800, fontSize: '0.86rem', lineHeight: 1.25 }}>{card.label}</Typography>
+                                <Typography variant="caption" color="text.secondary">
+                                    {card.pending === null
+                                        ? 'Mensagem livre'
+                                        : card.count === 0
+                                            ? 'Nada pendente'
+                                            : `${card.pending} a enviar${card.total > 0 ? ` · ${formatMoney(card.total)}` : ''}`}
+                                </Typography>
+                            </Box>
+                        </Stack>
+                    </ButtonBase>
+                );
+            })}
+        </Box>
+    );
+}
+
+const contactItem = (contact, sender) => ({
+    key: `${contact.type}-${contact.id}`,
+    group: 'contacts',
+    contact,
+    title: contact.name,
+    detail: contact.type === 'produtor' ? 'Produtor' : 'Cliente',
+    template_key: '',
+    variables: { cliente_nome: contact.first_name, nome: contact.first_name, consultor_nome: contact.consultor_nome ?? sender.name },
+    href: contact.href,
+});
+
+export default function SendCenter({ queue, groups, contacts, templates, sender, initialItem, initialContact }) {
+    const initial = useMemo(() => {
+        const fromQueue = initialItem && queue.find((item) => item.key === initialItem);
+        if (fromQueue) return fromQueue;
+        const contact = contacts.find((item) => [initialItem, initialContact].includes(`${item.type}-${item.id}`));
+        return contact ? contactItem(contact, sender) : null;
+    }, []);
+    const [filter, setFilter] = useState(initial?.group ?? groups.find((group) => group.count > 0)?.key ?? 'contacts');
     const [search, setSearch] = useState('');
     const [selected, setSelected] = useState(null);
     const [templateKey, setTemplateKey] = useState('');
@@ -83,16 +160,7 @@ export default function SendCenter({ queue, groups, contacts, templates, sender 
     const items = useMemo(() => {
         const term = search.trim().toLowerCase();
         const source = filter === 'contacts'
-            ? contacts.map((contact) => ({
-                key: `${contact.type}-${contact.id}`,
-                group: 'contacts',
-                contact,
-                title: contact.name,
-                detail: contact.type === 'produtor' ? 'Produtor' : 'Cliente',
-                template_key: '',
-                variables: { cliente_nome: contact.first_name, nome: contact.first_name, consultor_nome: contact.consultor_nome ?? sender.name },
-                href: contact.href,
-            }))
+            ? contacts.map((contact) => contactItem(contact, sender))
             : queue.filter((item) => item.group === filter);
         return term ? source.filter((item) => item.title.toLowerCase().includes(term)) : source;
     }, [filter, search, queue, contacts, sender]);
@@ -129,43 +197,29 @@ export default function SendCenter({ queue, groups, contacts, templates, sender 
 
     const groupColor = (key) => groups.find((group) => group.key === key)?.color ?? '#64748B';
 
+    useEffect(() => { if (initial) select(initial); }, []);
+
+    const nextItem = selected ? items.slice(items.findIndex((item) => item.key === selected.key) + 1).find((item) => !sent.includes(item.key)) : null;
+
     return (
         <Stack gap={2}>
-            <Alert severity="info" icon={<IconBrandWhatsapp size={20} />}>
-                A fila abaixo já vem montada com os dados da sua carteira. Escolha um contato, confira a mensagem e envie pelo seu WhatsApp. O envio é feito por você, não há disparo automático.
-            </Alert>
+            <GroupCards groups={groups} queue={queue} contacts={contacts} filter={filter} sent={sent} onSelect={(key) => { setFilter(key); setSearch(''); }} />
 
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: '380px minmax(0, 1fr)' } }}>
                 {/* Fila */}
                 <Paper variant="outlined" sx={{ display: 'flex', flexDirection: 'column', height: { lg: 660 }, overflow: 'hidden' }}>
                     <Box sx={{ p: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-                        <Stack direction="row" gap={0.75} flexWrap="wrap">
-                            {groups.map((group) => (
-                                <Chip
-                                    key={group.key}
-                                    label={`${group.label} · ${group.count}`}
-                                    onClick={() => setFilter(group.key)}
-                                    variant={filter === group.key ? 'filled' : 'outlined'}
-                                    sx={{
-                                        fontWeight: 700,
-                                        ...(filter === group.key ? { bgcolor: alpha(group.color, 0.14), color: group.color, borderColor: 'transparent' } : {}),
-                                    }}
-                                />
-                            ))}
-                            <Chip
-                                label={`Todos os contatos · ${contacts.length}`}
-                                onClick={() => setFilter('contacts')}
-                                variant={filter === 'contacts' ? 'filled' : 'outlined'}
-                                sx={{ fontWeight: 700 }}
-                            />
-                        </Stack>
+                        <Typography sx={{ fontWeight: 800, fontSize: '0.9rem' }}>
+                            {filter === 'contacts' ? 'Todos os contatos' : groups.find((group) => group.key === filter)?.label}
+                            <Typography component="span" sx={{ ml: 1, fontSize: '0.8rem', color: 'text.secondary', fontWeight: 600 }}>{items.length}</Typography>
+                        </Typography>
                         <TextField
                             size="small"
                             fullWidth
                             placeholder="Buscar pelo nome"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            sx={{ mt: 1.5 }}
+                            sx={{ mt: 1 }}
                             InputProps={{ startAdornment: <InputAdornment position="start"><IconSearch size={16} /></InputAdornment> }}
                         />
                     </Box>
@@ -231,9 +285,16 @@ export default function SendCenter({ queue, groups, contacts, templates, sender 
                                         <Typography sx={{ fontWeight: 900, fontSize: '1.05rem' }} noWrap>{selected.title}</Typography>
                                         <Typography variant="body2" color="text.secondary" noWrap>{selected.detail}</Typography>
                                     </Box>
-                                    {selected.href && (
-                                        <Button size="small" component={Link} href={selected.href} endIcon={<IconExternalLink size={15} />}>Abrir registro</Button>
-                                    )}
+                                    <Stack direction="row" gap={0.5} sx={{ flexShrink: 0 }}>
+                                        {selected.href && (
+                                            <Button size="small" component={Link} href={selected.href} endIcon={<IconExternalLink size={15} />}>Abrir registro</Button>
+                                        )}
+                                        {nextItem && (
+                                            <Button size="small" variant={sent.includes(selected.key) ? 'contained' : 'outlined'} onClick={() => select(nextItem)} endIcon={<IconArrowRight size={15} />}>
+                                                Próximo da fila
+                                            </Button>
+                                        )}
+                                    </Stack>
                                 </Stack>
 
                                 <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>

@@ -20,7 +20,7 @@ import KanbanBoard from '@/Components/Kanban/KanbanBoard';
 import KanbanCard, { ValueHighlight } from '@/Components/Kanban/KanbanCard';
 import KanbanFilters from '@/Components/Kanban/KanbanFilters';
 import KanbanSummary from '@/Components/Kanban/KanbanSummary';
-import { formatCurrency, formatKwh, whatsappUrl } from '@/Components/Kanban/format';
+import { formatCurrency, formatKwh } from '@/Components/Kanban/format';
 
 const FUNNEL = ['prospect', 'proposta_emitida', 'contrato_emitido'];
 const ACTIVE = ['contrato_assinado', 'cliente_ativo'];
@@ -86,7 +86,7 @@ export default function ClientPipelinePage({ stages, clients, filters = {}, cons
                     columnSummary={(items) => (sumValor(items) > 0 ? `${formatCurrency(sumValor(items))}/mês` : null)}
                     actions={(client) => [
                         { label: 'Abrir cadastro', icon: IconExternalLink, href: route('consultor.user.cliente.show', client.id) },
-                        whatsappUrl(client.phone) && { label: 'Chamar no WhatsApp', icon: IconBrandWhatsapp, href: whatsappUrl(client.phone), external: true },
+                        { label: 'Mensagem no WhatsApp', icon: IconBrandWhatsapp, href: route('auth.ferramentas.whatsapp.envios.index', { item: `cliente-${client.id}` }) },
                     ]}
                     renderCard={(client, stage, props) => (
                         <KanbanCard

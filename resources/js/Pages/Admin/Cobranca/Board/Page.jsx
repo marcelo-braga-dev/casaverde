@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Button, Stack } from '@mui/material';
 import {
     IconAlertTriangle,
+    IconBrandWhatsapp,
     IconCalendarDue,
     IconCircleCheck,
     IconClockHour4,
@@ -188,6 +189,11 @@ export default function ChargeBoardPage({ stages, charges, filters = {}, consult
                     columnSummary={(items) => (items.length ? formatMoney(sum(items)) : null)}
                     actions={(charge) => [
                         { label: 'Abrir cobrança', icon: IconExternalLink, href: route('admin.financeiro.cobrancas.show', charge.id) },
+                        charge.status !== 'cancelled' && {
+                            label: 'Mensagem no WhatsApp',
+                            icon: IconBrandWhatsapp,
+                            href: route('auth.ferramentas.whatsapp.envios.index', { item: `charge-${charge.id}`, contato: `cliente-${charge.client_profile_id}` }),
+                        },
                     ]}
                     renderCard={(charge, stage, props) => (
                         <KanbanCard

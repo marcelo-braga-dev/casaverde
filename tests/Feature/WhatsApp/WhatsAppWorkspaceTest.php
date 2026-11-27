@@ -26,10 +26,10 @@ describe('Central do WhatsApp', function () {
         CustomerCharge::factory()->overdue()->create();
 
         $this->actingAs($this->consultor)
-            ->get(route('auth.ferramentas.whatsapp.chat.index'))
+            ->get(route('auth.ferramentas.whatsapp.envios.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Auth/Ferramentas/Whatsapp/Chat/Page')
+                ->component('Auth/Ferramentas/Whatsapp/Envios/Page')
                 ->has('queue', 1)
                 ->where('queue.0.group', 'overdue')
                 ->where('queue.0.template_key', 'fatura_vencida')
@@ -39,7 +39,22 @@ describe('Central do WhatsApp', function () {
                 ->has('templates', 1));
     });
 
-    it('opens the quick replies page', function () {
+    it('preselects the contact passed by a board shortcut', function () {
+        $client = ClientProfile::factory()->create(['consultor_user_id' => $this->consultor->id]);
+
+        $this->actingAs($this->consultor)
+            ->get(route('auth.ferramentas.whatsapp.envios.index', ['item' => 'charge-999', 'contato' => "cliente-{$client->id}"]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('initialItem', 'charge-999')
+                ->where('initialContact', "cliente-{$client->id}"));
+    });
+
+    it('opens the integration preview and the quick replies pages', function () {
+        $this->actingAs($this->consultor)
+            ->get(route('auth.ferramentas.whatsapp.chat.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Auth/Ferramentas/Whatsapp/Chat/Page')->missing('queue'));
+
         $this->actingAs($this->consultor)
             ->get(route('auth.ferramentas.whatsapp.chatbot.index'))
             ->assertOk()

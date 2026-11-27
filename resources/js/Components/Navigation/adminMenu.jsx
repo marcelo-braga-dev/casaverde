@@ -232,9 +232,9 @@ export const adminMenu = [
         id: 'whatsapp',
         subItems: [
             {
-                id: 'whatsapp-templates',
-                title: 'Templates de Mensagens',
-                link: safeRoute('admin.whatsapp.templates.index'),
+                id: 'whatsapp-envios',
+                title: 'Central de Envio',
+                link: safeRoute('auth.ferramentas.whatsapp.envios.index'),
             },
             {
                 id: 'whatsapp-chat',
@@ -245,6 +245,11 @@ export const adminMenu = [
                 id: 'whatsapp-chatbot',
                 title: 'Respostas Rápidas',
                 link: safeRoute('auth.ferramentas.whatsapp.chatbot.index'),
+            },
+            {
+                id: 'whatsapp-templates',
+                title: 'Templates de Mensagens',
+                link: safeRoute('admin.whatsapp.templates.index'),
             },
         ],
     },

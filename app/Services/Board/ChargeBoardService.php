@@ -89,6 +89,7 @@ class ChargeBoardService
         return [
             'id' => $charge->id,
             'status' => $charge->status,
+            'client_profile_id' => $charge->client_profile_id,
             'client_name' => $charge->clientProfile?->display_name ?? 'Cliente #'.$charge->client_profile_id,
             'consultor' => $charge->clientProfile?->consultor?->name,
             'reference_label' => $charge->reference_label,

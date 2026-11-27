@@ -19,7 +19,7 @@ import KanbanBoard from '@/Components/Kanban/KanbanBoard';
 import KanbanCard, { ValueHighlight } from '@/Components/Kanban/KanbanCard';
 import KanbanFilters from '@/Components/Kanban/KanbanFilters';
 import KanbanSummary from '@/Components/Kanban/KanbanSummary';
-import { formatCurrency, formatNumber, whatsappUrl } from '@/Components/Kanban/format';
+import { formatCurrency, formatNumber } from '@/Components/Kanban/format';
 
 const FUNNEL = ['lead', 'prospect', 'proposta_emitida', 'em_integracao'];
 
@@ -83,7 +83,7 @@ export default function ProducerPipelinePage({ stages, producers, filters = {}, 
                     columnSummary={(items) => (sumKwp(items) > 0 ? formatNumber(sumKwp(items), 'kWp', 1) : null)}
                     actions={(producer) => [
                         { label: 'Abrir cadastro', icon: IconExternalLink, href: route('consultor.producer.profiles.show', producer.id) },
-                        whatsappUrl(producer.phone) && { label: 'Chamar no WhatsApp', icon: IconBrandWhatsapp, href: whatsappUrl(producer.phone), external: true },
+                        { label: 'Mensagem no WhatsApp', icon: IconBrandWhatsapp, href: route('auth.ferramentas.whatsapp.envios.index', { item: `produtor-${producer.id}` }) },
                     ]}
                     renderCard={(producer, stage, props) => (
                         <KanbanCard
