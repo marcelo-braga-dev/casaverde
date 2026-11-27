@@ -3,6 +3,7 @@ import {
     IconBrandWhatsapp,
     IconChartHistogram,
     IconHeadset,
+    IconLayoutDashboard,
     IconPlug,
     IconReportMoney,
     IconSettings, IconSolarPanel2, IconUser,
@@ -26,6 +27,18 @@ function safeRoute(routeName, params = undefined) {
 }
 
 export const adminMenu = [
+    {
+        title: 'Dashboard',
+        icon: <IconLayoutDashboard />,
+        id: 'dashboard',
+        subItems: [
+            {
+                id: 'admin-dashboard',
+                title: 'Visão Geral',
+                link: safeRoute('admin.dashboard'),
+            },
+        ],
+    },
     {
         title: 'Cliente Consumidor',
         icon: <IconUsers />,

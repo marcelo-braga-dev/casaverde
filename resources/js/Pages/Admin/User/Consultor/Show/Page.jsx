@@ -138,7 +138,7 @@ export default function Page({ consultor, stats, clients = [], proposals = [], u
     return (
         <Layout
             titlePage="Detalhes do Consultor"
-            menu="consultores"
+            menu="usuarios"
             subMenu="consultores-cadastrados"
             breadcrumbs={[
                 { label: 'Consultores', href: safeRoute('admin.user.consultor.index') },

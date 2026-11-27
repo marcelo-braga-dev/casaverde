@@ -14,6 +14,8 @@ import {
     Typography,
 } from '@mui/material';
 import { IconArrowLeft, IconHeadset, IconSend } from '@tabler/icons-react';
+import supportMenu from '@/Utils/supportMenu';
+import useAuthUser from '@/Hooks/useAuthUser';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -38,10 +40,8 @@ export default function Page({ categories = [], priorities = [] }) {
     }
 
     return (
-        <Layout
+        <Layout {...supportMenu(useAuthUser()?.role_id, true)}
             titlePage="Abrir Chamado"
-            menu="suporte"
-            subMenu="suporte-produtores"
             subtitle="Descreva sua solicitação com o máximo de detalhes."
             breadcrumbs={[
                 { label: 'Suporte' },

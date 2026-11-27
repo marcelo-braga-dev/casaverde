@@ -119,8 +119,8 @@ export default function Page({ concessionaria }) {
     return (
         <Layout
             titlePage="Detalhes da Concessionária"
-            menu="concessionarias"
-            subMenu="concessionarias-index"
+            menu="config"
+            subMenu="config-concessionarias"
             backPage
         >
             <Head title="Detalhes da Concessionária" />

@@ -89,7 +89,7 @@ export default function Page({ settings }) {
         <Layout
             titlePage="Configurações da Plataforma"
             menu="config"
-            subMenu="config-propostas"
+            subMenu="config-defaults"
             subtitle="Parâmetros globais aplicados automaticamente a novos cadastros."
             breadcrumbs={[{ label: 'Admin' }, { label: 'Configurações' }, { label: 'Propostas' }]}
         >

@@ -21,7 +21,7 @@ export default function Page({ concessionarias }) {
     const items = concessionarias?.data ?? [];
 
     return (
-        <Layout titlePage="Concessionárias" menu="concessionarias" subMenu="concessionarias-index">
+        <Layout titlePage="Concessionárias" menu="config" subMenu="config-concessionarias">
             <Head title="Concessionárias" />
 
             <Card>

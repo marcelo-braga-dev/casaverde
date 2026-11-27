@@ -42,7 +42,7 @@ export default function Page({ consultores = [], filters = {} }) {
     return (
         <Layout
             titlePage="Consultores"
-            menu="consultores"
+            menu="usuarios"
             subMenu="consultores-cadastrados"
             breadcrumbs={[{ label: 'Admin' }, { label: 'Consultores' }]}
         >

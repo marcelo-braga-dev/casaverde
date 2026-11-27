@@ -26,6 +26,8 @@ import {
     IconTicket,
 } from '@tabler/icons-react';
 import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
+import supportMenu from '@/Utils/supportMenu';
+import useAuthUser from '@/Hooks/useAuthUser';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -95,10 +97,8 @@ export default function Page({ tickets, filters = {}, summary = {}, statusOpts =
     }
 
     return (
-        <Layout
+        <Layout {...supportMenu(useAuthUser()?.role_id)}
             titlePage="Central de Suporte"
-            menu="suporte"
-            subMenu="suporte-produtores"
             subtitle={isStaff ? 'Gerencie os chamados da sua carteira.' : 'Abra e acompanhe seus chamados.'}
             breadcrumbs={[{ label: 'Suporte' }, { label: 'Chamados' }]}
         >

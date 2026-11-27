@@ -40,8 +40,8 @@ export default function Page() {
     return (
         <Layout
             titlePage="Novo Administrador"
-            menu="admin"
-            subMenu="admin-cadastrar"
+            menu="usuarios"
+            subMenu="admin-cadastrados"
             breadcrumbs={[{ label: 'Admin' }, { label: 'Administradores', href: safeRoute('admin.user.admin.index') }, { label: 'Novo' }]}
         >
             <Head title="Novo Administrador" />

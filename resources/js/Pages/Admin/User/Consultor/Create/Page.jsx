@@ -24,7 +24,7 @@ const Page = () => {
     }
 
     return (
-        <Layout titlePage="Cadastro de Consultor" menu="vendedores" subMenu="vendedores-cadastrar" backPage>
+        <Layout titlePage="Cadastro de Consultor" menu="usuarios" subMenu="consultores-cadastrados" backPage>
             <form onSubmit={submit}>
 
                 <DadosPessoais data={data} setData={setData}/>

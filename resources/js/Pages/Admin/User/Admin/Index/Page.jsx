@@ -54,7 +54,7 @@ export default function Page({ admins, filters = {} }) {
     return (
         <Layout
             titlePage="Administradores"
-            menu="admin"
+            menu="usuarios"
             subMenu="admin-cadastrados"
             subtitle="Gerencie as contas de administrador."
             breadcrumbs={[{ label: 'Admin' }, { label: 'Administradores' }]}

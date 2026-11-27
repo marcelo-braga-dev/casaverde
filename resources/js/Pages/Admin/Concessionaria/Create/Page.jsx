@@ -28,7 +28,7 @@ export default function Page() {
     };
 
     return (
-        <Layout titlePage="Nova Concessionária" menu="concessionarias" subMenu="concessionarias-index" backPage>
+        <Layout titlePage="Nova Concessionária" menu="config" subMenu="config-concessionarias" backPage>
             <Head title="Nova Concessionária" />
 
             <Card>

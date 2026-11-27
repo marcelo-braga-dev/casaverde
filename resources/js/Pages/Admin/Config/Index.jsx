@@ -13,7 +13,7 @@ const Page = ({taxaReducaoConta}) => {
     }
 
     return (
-        <Layout titlePage="Configurações Gerais" menu="config" subMenu="config-geral">
+        <Layout titlePage="Configurações Gerais" menu="config" subMenu="config-defaults">
             <Grid container spacing={2}>
                 <Grid size={{xs: 12, md: 4}}>
                     <Card>

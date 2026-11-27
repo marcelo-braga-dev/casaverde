@@ -63,7 +63,7 @@ export default function Page({ report, filters = {} }) {
         <Layout
             titlePage="Relatório de Clientes"
             menu="relatorios"
-            subMenu="relatorios-clientes-gestao"
+            subMenu="relatorios-clientes"
             subtitle="Análise individual de economia, faturas, consumo e valores pagos pelo cliente."
             breadcrumbs={[
                 { label: 'Relatórios' },

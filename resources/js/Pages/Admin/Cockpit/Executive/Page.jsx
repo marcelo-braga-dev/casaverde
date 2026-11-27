@@ -48,7 +48,7 @@ export default function ExecutiveCockpitPage() {
     return (
         <Layout
             titlePage="Cockpit Executivo"
-            menu="gestao-executiva"
+            menu="relatorios"
             subMenu="admin-cockpit-executive"
         >
             <Head title="Cockpit Executivo" />

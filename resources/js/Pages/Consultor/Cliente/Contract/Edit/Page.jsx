@@ -121,7 +121,7 @@ const Page = ({contract}) => {
     };
 
     return (
-        <Layout titlePage="Editar Contrato" menu="clientes" subMenu="contratos-index" backPage>
+        <Layout titlePage="Editar Contrato" menu="clientes" subMenu="clientes-contratos" backPage>
             <Head title="Editar Contrato"/>
 
             <Card sx={{marginBottom: 4}}>

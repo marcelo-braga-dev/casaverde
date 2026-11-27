@@ -30,6 +30,8 @@ import {
     IconX,
 } from '@tabler/icons-react';
 import { useState } from 'react';
+import supportMenu from '@/Utils/supportMenu';
+import useAuthUser from '@/Hooks/useAuthUser';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -161,10 +163,8 @@ export default function Page({ ticket, statusOpts = [], isStaff, roleId, allowed
     const allowedOpts = statusOpts.filter(s => allowedTransitions.includes(s.value));
 
     return (
-        <Layout
+        <Layout {...supportMenu(useAuthUser()?.role_id)}
             titlePage={`Chamado ${ticket.ticket_code}`}
-            menu="suporte"
-            subMenu="suporte-produtores"
             breadcrumbs={[
                 { label: 'Suporte' },
                 { label: 'Chamados', href: safeRoute('support.tickets.index') },

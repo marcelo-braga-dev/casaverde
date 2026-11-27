@@ -31,7 +31,7 @@ const Page = ({leads}) => {
     };
 
     return (
-        <Layout titlePage="Produtores" menu="produtores-solar" subMenu="producer-leads-index">
+        <Layout titlePage="Produtores" menu="produtores" subMenu="producer-leads-index">
             <Head title="Produtores"/>
 
             <Card>

@@ -132,7 +132,7 @@ const Page = ({ lead }) => {
     return (
         <Layout
             titlePage="Detalhes do Lead de Produtor"
-            menu="produtores-solar"
+            menu="produtores"
             subMenu="producer-leads-index"
             backPage
         >

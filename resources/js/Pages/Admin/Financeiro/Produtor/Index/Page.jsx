@@ -4,7 +4,7 @@ import {IconGraph} from "@tabler/icons-react";
 
 const Page = () => {
     return (
-        <Layout titlePage="Fluxo de Caixa - Financeiro" menu="financeiro" subMenu="financeiro-produtor">
+        <Layout titlePage="Fluxo de Caixa - Financeiro" menu="financeiro" subMenu="financeiro-cobrancas">
             <Card>
                 <CardHeader title="Fluxo de Caixa" avatar={<IconGraph/>} disableTypography/>
                 <CardContent>

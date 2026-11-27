@@ -38,7 +38,7 @@ const Page = ({ contracts, filters = {} }) => {
     const items = contracts?.data ?? [];
 
     return (
-        <Layout titlePage="Contratos Emitidos" menu="clientes" subMenu="contratos-index">
+        <Layout titlePage="Contratos Emitidos" menu="clientes" subMenu="clientes-contratos">
             <Head title="Contratos Emitidos" />
 
             <Card sx={{ marginBottom: 4 }}>

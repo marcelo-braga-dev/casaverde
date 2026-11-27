@@ -40,7 +40,7 @@ export default function Page({ admin }) {
     return (
         <Layout
             titlePage={`Editar: ${admin?.name}`}
-            menu="admin"
+            menu="usuarios"
             subMenu="admin-cadastrados"
             breadcrumbs={[
                 { label: 'Admin' },
