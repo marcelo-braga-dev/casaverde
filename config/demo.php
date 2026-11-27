@@ -30,6 +30,9 @@ return [
     // GET /demo/visitantes.csv?token=... (vazio = download desativado).
     'leads_token' => env('DEMO_LEADS_TOKEN'),
 
+    // Página do produto no site da Rexar: botão "Conhecer o produto" na barra da demonstração.
+    'product_url' => env('DEMO_PRODUCT_URL', 'https://rexar.com.br/produtos/gd-solar-erp'),
+
     // Integração com o site da Rexar: cada cadastro na demo é enviado ao painel de leads
     // (POST /api/demo-lead). Sem a chave a sincronização fica desligada silenciosamente.
     'rexar_api_url' => env('REXAR_API_URL', 'https://rexar.com.br'),

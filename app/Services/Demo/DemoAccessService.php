@@ -140,6 +140,7 @@ class DemoAccessService
             'visitor' => $this->currentVisitor($request)?->only(['name']),
             'roles' => collect(self::ROLES)->map(fn ($label, $key) => ['key' => $key, 'label' => $label])->values(),
             'allowed_paths' => $allowedPosts->merge(['/demo/', '/logout'])->values(),
+            'product_url' => config('demo.product_url'),
         ];
     }
 }

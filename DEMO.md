@@ -11,6 +11,7 @@ Versão aberta da plataforma para interessados em comprar: o visitante informa n
 | Login (`/login`) | Pede nome, e-mail ou telefone, empresa (opcional) e aceite de contato. Sem senha. |
 | Primeiro acesso | Entra como administrador (`DEMO_INITIAL_ROLE`). |
 | Troca de perfil | Barra fixa no rodapé: Administrador, Consultor, Cliente e Produtor. |
+| Página do produto | Botão "Conhecer o produto" na barra do rodapé (sempre visível, inclusive minimizada) e no aviso de boas-vindas; abre `DEMO_PRODUCT_URL` (padrão `https://rexar.com.br/produtos/gd-solar-erp`) em nova aba. |
 | Somente leitura | O servidor recusa qualquer POST/PUT/PATCH/DELETE (exceto logout, rotas `demo.*` e as de `readonly_post_routes`) e as telas `.create`/`.edit` (middleware `DemoMode`). A tela esmaece os botões de ação e mostra o aviso "Acesso de teste". |
 | Recuperação de senha | Desativada; volta para o acesso de demonstração. |
 | Rotinas agendadas | Desativadas (sem importar e-mails, consultar o Mercado Pago, gerar alertas ou lembretes). Só a limpeza diária de PDFs temporários (`prune-temporary-pdfs`) continua. |

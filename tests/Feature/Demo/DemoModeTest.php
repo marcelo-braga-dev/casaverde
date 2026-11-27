@@ -125,6 +125,7 @@ describe('Modo demonstração ligado', function () {
                 ->where('demo.enabled', true)
                 ->where('demo.role', 'admin')
                 ->where('demo.visitor.name', 'Paula Interessada')
+                ->where('demo.product_url', 'https://rexar.com.br/produtos/gd-solar-erp')
                 ->has('demo.roles', 4));
     });
 

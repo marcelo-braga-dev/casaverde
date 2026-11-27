@@ -19,6 +19,7 @@ import {
     IconBuildingFactory2,
     IconChevronDown,
     IconChevronUp,
+    IconExternalLink,
     IconFlask,
     IconLock,
     IconLogout,
@@ -27,6 +28,7 @@ import {
     IconUserStar,
 } from '@tabler/icons-react';
 import { DEMO_BLOCKED_EVENT } from '@/Demo/demoGuard';
+import useBrandName from '@/Hooks/useBrandName';
 
 const ROLE_META = {
     admin: { icon: IconShieldCheck },
@@ -37,6 +39,7 @@ const ROLE_META = {
 
 const BLOCKED_MESSAGE = 'Acesso de teste: criar, editar e excluir estão desativados nesta demonstração.';
 const AMBER = '#F59E0B';
+const GREEN = '#22C55E';
 
 function readSession(key) {
     try { return window.sessionStorage.getItem(key); } catch { return null; }
@@ -48,6 +51,7 @@ function writeSession(key, value) {
 
 export default function DemoBar() {
     const { demo, auth, flash } = usePage().props;
+    const brandName = useBrandName();
     const dockRef = useRef(null);
     const [blocked, setBlocked] = useState(false);
     const [switching, setSwitching] = useState(null);
@@ -107,6 +111,7 @@ export default function DemoBar() {
     };
 
     const firstName = (demo.visitor?.name || '').split(' ')[0];
+    const productUrl = demo.product_url;
 
     return (
         <>
@@ -194,6 +199,32 @@ export default function DemoBar() {
 
                     {/* Ações */}
                     <Stack direction="row" alignItems="center" gap={0.75} sx={{ flexShrink: 0, ml: 'auto' }}>
+                        {productUrl && (
+                            <Stack direction="row" alignItems="center" gap={1.25} sx={{ mr: 0.5 }}>
+                                <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: 'rgba(255,255,255,0.85)', display: { xs: 'none', xl: 'block' }, whiteSpace: 'nowrap' }}>
+                                    Gostou? Conheça planos e detalhes
+                                </Typography>
+                                <Button
+                                    component="a"
+                                    href={productUrl}
+                                    target="_blank"
+                                    rel="noopener"
+                                    variant="contained"
+                                    size="small"
+                                    endIcon={<IconExternalLink size={16} />}
+                                    sx={{
+                                        bgcolor: GREEN, color: '#052e16', fontWeight: 900, whiteSpace: 'nowrap',
+                                        borderRadius: 2, px: { xs: 1.25, sm: 2 }, py: 0.75, textTransform: 'none', fontSize: { xs: '0.78rem', sm: '0.85rem' },
+                                        boxShadow: '0 0 0 3px rgba(34,197,94,0.25)',
+                                        '&:hover': { bgcolor: '#16A34A', color: '#fff' },
+                                        '&:focus-visible': { outline: `2px solid ${AMBER}`, outlineOffset: 2 },
+                                    }}
+                                >
+                                    <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Conhecer o produto</Box>
+                                    <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>Saiba mais</Box>
+                                </Button>
+                            </Stack>
+                        )}
                         <Tooltip title={minimized ? 'Mostrar perfis' : 'Minimizar'}>
                             <IconButton
                                 onClick={toggleMinimized}
@@ -234,9 +265,19 @@ export default function DemoBar() {
                         <Alert severity="warning" icon={<IconArrowDown size={20} />} sx={{ borderRadius: 2, fontWeight: 600 }}>
                             Use a barra no rodapé para ver a plataforma como Administrador, Consultor, Cliente ou Produtor.
                         </Alert>
+                        {productUrl && (
+                            <Typography color="text.secondary" sx={{ fontSize: '0.9rem' }}>
+                                Quer saber mais sobre o {brandName}, planos e implantação? O botão <strong>Conhecer o produto</strong> fica sempre no rodapé.
+                            </Typography>
+                        )}
                     </Stack>
                 </DialogContent>
-                <DialogActions sx={{ px: 3, pb: 3 }}>
+                <DialogActions sx={{ px: 3, pb: 3, gap: 1, flexWrap: 'wrap' }}>
+                    {productUrl && (
+                        <Button component="a" href={productUrl} target="_blank" rel="noopener" variant="outlined" size="large" endIcon={<IconExternalLink size={18} />}>
+                            Conhecer o produto
+                        </Button>
+                    )}
                     <Button variant="contained" onClick={closeWelcome} size="large" sx={{ px: 4 }}>
                         Começar a explorar
                     </Button>
