@@ -27,7 +27,7 @@ export default function AppUserMenu({ user }) {
                     pl: 0.5,
                     pr: { xs: 0.5, xl: 1.2 },
                     py: 0.5,
-                    borderRadius: 999,
+                    borderRadius: 1.5,
                     bgcolor: 'grey.100',
                     border: '1.5px solid',
                     borderColor: 'divider',

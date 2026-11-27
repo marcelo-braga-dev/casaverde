@@ -33,7 +33,7 @@ export default function UserMenu({ user }) {
                     pl: 1,
                     pr: 1.4,
                     py: 0.75,
-                    borderRadius: 999,
+                    borderRadius: 1.5,
                     bgcolor: 'grey.100',
                     transition: 'all 160ms ease',
                     '&:hover': {

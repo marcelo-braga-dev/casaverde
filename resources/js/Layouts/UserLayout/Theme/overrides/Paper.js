@@ -4,11 +4,11 @@ export default function Paper(theme) {
             styleOverrides: {
                 root: {
                     backgroundImage: 'none',
-                    borderRadius: 12,
+                    borderRadius: 8,
                     transition: 'box-shadow 200ms ease',
                 },
                 rounded: {
-                    borderRadius: 12,
+                    borderRadius: 8,
                 },
                 elevation0: {
                     boxShadow: 'none',
@@ -35,7 +35,7 @@ export default function Paper(theme) {
         MuiDialog: {
             styleOverrides: {
                 paper: {
-                    borderRadius: 16,
+                    borderRadius: 8,
                     boxShadow: '0 24px 60px rgba(15,23,42,0.18), 0 8px 24px rgba(15,23,42,0.10)',
                 },
             },
@@ -44,7 +44,7 @@ export default function Paper(theme) {
         MuiMenu: {
             styleOverrides: {
                 paper: {
-                    borderRadius: 12,
+                    borderRadius: 8,
                     border: `1px solid ${theme.palette.grey[100]}`,
                     boxShadow: '0 8px 24px rgba(15,23,42,0.12), 0 3px 9px rgba(15,23,42,0.06)',
                 },
@@ -78,7 +78,7 @@ export default function Paper(theme) {
         MuiPopover: {
             styleOverrides: {
                 paper: {
-                    borderRadius: 12,
+                    borderRadius: 8,
                     border: `1px solid ${theme.palette.grey[100]}`,
                     boxShadow: '0 8px 24px rgba(15,23,42,0.12)',
                 },

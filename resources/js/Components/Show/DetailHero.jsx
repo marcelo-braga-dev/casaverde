@@ -15,7 +15,7 @@ export default function DetailHero({
                     xs: 2.5,
                     md: 3,
                 },
-                borderRadius: 5,
+                borderRadius: 2,
                 color: '#FFFFFF',
                 background: (theme) => theme.palette.casaVerde.gradientHero,
                 boxShadow: '0 24px 60px rgba(15,23,42,0.18)',
@@ -35,7 +35,7 @@ export default function DetailHero({
                             sx={{
                                 width: 58,
                                 height: 58,
-                                borderRadius: 4,
+                                borderRadius: 2,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',

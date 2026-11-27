@@ -15,7 +15,7 @@ export default function SearchInput({ placeholder = 'Buscar no sistema...' }) {
                 alignItems: 'center',
                 gap: 1,
                 bgcolor: 'grey.100',
-                borderRadius: 999,
+                borderRadius: 1.5,
                 border: '1px solid',
                 borderColor: 'divider',
             }}

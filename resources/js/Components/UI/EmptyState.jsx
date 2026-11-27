@@ -16,7 +16,7 @@ export default function EmptyState({
             sx={{
                 py: 8,
                 px: 3,
-                borderRadius: 5,
+                borderRadius: 2,
                 bgcolor: 'background.paper',
                 border: '1px dashed',
                 borderColor: 'divider',
@@ -26,7 +26,7 @@ export default function EmptyState({
                 sx={{
                     width: 72,
                     height: 72,
-                    borderRadius: 5,
+                    borderRadius: 2,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

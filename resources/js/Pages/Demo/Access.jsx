@@ -43,7 +43,7 @@ export default function Access({ utm = {} }) {
         <Box sx={{ minHeight: '100vh', bgcolor: 'var(--cv-background, #F4F7F4)', display: 'flex', alignItems: 'center', justifyContent: 'center', px: 2, py: 4 }}>
             <Head title="Demonstração" />
 
-            <Card sx={{ width: '100%', maxWidth: 980, borderRadius: 4, overflow: 'hidden', display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.05fr 1fr' }, boxShadow: 'var(--cv-shadow-lg)' }}>
+            <Card sx={{ width: '100%', maxWidth: 980, borderRadius: 2, overflow: 'hidden', display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.05fr 1fr' }, boxShadow: 'var(--cv-shadow-lg)' }}>
                 <Box sx={{ background: 'var(--cv-gradient-hero)', color: '#fff', p: { xs: 3.5, md: 5 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
                     <Stack direction="row" alignItems="center" gap={1.5}>
                         {brand?.logo_url && (

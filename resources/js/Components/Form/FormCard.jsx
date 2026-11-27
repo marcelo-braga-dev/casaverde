@@ -10,7 +10,7 @@ export default function FormCard({
     return (
         <Card
             sx={{
-                borderRadius: 5,
+                borderRadius: 2,
                 border: '1px solid',
                 borderColor: 'divider',
                 boxShadow: 'customShadows.card',

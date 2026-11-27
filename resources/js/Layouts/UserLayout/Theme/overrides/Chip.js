@@ -3,7 +3,7 @@ export default function Chip(theme) {
         MuiChip: {
             styleOverrides: {
                 root: {
-                    borderRadius: 8,
+                    borderRadius: 6,
                     fontWeight: 700,
                     fontSize: '0.71875rem',
                     letterSpacing: '-0.005em',

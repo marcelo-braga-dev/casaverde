@@ -78,13 +78,13 @@
     --cv-shadow-hover:   0 6px 20px rgba(15,23,42,0.10), 0 2px 8px rgba(15,23,42,0.06);
 
     /* ── Raios de borda ───────────────────────────────────── */
-    --cv-radius-xs:  3px;
-    --cv-radius-sm:  6px;
-    --cv-radius-md:  8px;
-    --cv-radius-lg:  10px;
-    --cv-radius-xl:  12px;
-    --cv-radius-2xl: 16px;
-    --cv-radius-3xl: 20px;
+    --cv-radius-xs:  2px;
+    --cv-radius-sm:  4px;
+    --cv-radius-md:  6px;
+    --cv-radius-lg:  8px;
+    --cv-radius-xl:  8px;
+    --cv-radius-2xl: 10px;
+    --cv-radius-3xl: 12px;
 
     /* ── Transições ───────────────────────────────────────── */
     --cv-transition-fast: all 140ms cubic-bezier(0.4, 0, 0.2, 1);

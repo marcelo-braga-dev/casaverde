@@ -25,7 +25,7 @@ export default function DataTableEmpty({
                 sx={{
                     width: 68,
                     height: 68,
-                    borderRadius: 3.5,
+                    borderRadius: 2,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

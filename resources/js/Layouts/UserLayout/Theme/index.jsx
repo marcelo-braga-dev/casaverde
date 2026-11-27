@@ -66,7 +66,7 @@ export default function ThemeCustomization({ children, brand = {} }) {
             },
             direction: 'ltr',
             shape: {
-                borderRadius: 14,
+                borderRadius: 4,
             },
             mixins: {
                 toolbar: {

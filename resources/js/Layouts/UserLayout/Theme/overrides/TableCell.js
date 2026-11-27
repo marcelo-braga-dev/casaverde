@@ -29,7 +29,7 @@ export default function TableCell(theme) {
         MuiTableContainer: {
             styleOverrides: {
                 root: {
-                    borderRadius: 18,
+                    borderRadius: 8,
                     border: `1px solid ${theme.palette.divider}`,
                     boxShadow: theme.customShadows.sm,
                 },

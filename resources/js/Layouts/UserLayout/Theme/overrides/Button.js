@@ -7,7 +7,7 @@ export default function Button(theme) {
             },
             styleOverrides: {
                 root: {
-                    borderRadius: 10,
+                    borderRadius: 6,
                     padding: '8px 18px',
                     fontWeight: 700,
                     fontSize: '0.8125rem',
@@ -97,7 +97,7 @@ export default function Button(theme) {
 
                 sizeLarge: {
                     padding: '10px 24px',
-                    borderRadius: 12,
+                    borderRadius: 8,
                     fontSize: '0.9375rem',
                 },
             },

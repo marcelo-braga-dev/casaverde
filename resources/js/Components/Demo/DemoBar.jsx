@@ -249,7 +249,7 @@ export default function DemoBar() {
                 </Stack>
             </Box>
 
-            <Dialog open={welcome} onClose={closeWelcome} maxWidth="sm" fullWidth data-demo-allow PaperProps={{ sx: { borderRadius: 4, borderTop: `6px solid ${AMBER}` } }}>
+            <Dialog open={welcome} onClose={closeWelcome} maxWidth="sm" fullWidth data-demo-allow PaperProps={{ sx: { borderRadius: 2, borderTop: `6px solid ${AMBER}` } }}>
                 <DialogContent sx={{ pt: 3.5 }}>
                     <Stack spacing={2.25}>
                         <Box sx={{ alignSelf: 'flex-start', bgcolor: AMBER, color: '#111827', borderRadius: 2, px: 1.25, py: 0.5, display: 'flex', alignItems: 'center', gap: 0.75 }}>

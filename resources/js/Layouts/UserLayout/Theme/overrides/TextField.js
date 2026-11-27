@@ -18,7 +18,7 @@ export default function TextField(theme) {
         MuiOutlinedInput: {
             styleOverrides: {
                 root: {
-                    borderRadius: 10,
+                    borderRadius: 6,
                     backgroundColor: '#FFFFFF',
                     fontSize: '0.8125rem',
                     transition: 'var(--cv-transition-fast)',
