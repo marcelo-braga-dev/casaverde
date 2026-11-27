@@ -34,6 +34,7 @@ import {
     IconX,
 } from '@tabler/icons-react';
 import { useState } from 'react';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -213,7 +214,7 @@ export default function Page({ runs, filters = {}, stats = {} }) {
                     {items.map(run => {
                         const st = STATUS_MAP[run.status] ?? { label: run.status, color: 'default' };
                         return (
-                            <TableRow key={run.id} hover>
+                            <ClickableTableRow key={run.id} href={safeRoute('admin.import-history.show', run.id)}>
                                 <TableCell>
                                     <Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.75rem', color: 'primary.main' }}>
                                         {run.run_code}
@@ -258,7 +259,7 @@ export default function Page({ runs, filters = {}, stats = {} }) {
                                         Detalhes
                                     </Button>
                                 </TableCell>
-                            </TableRow>
+                            </ClickableTableRow>
                         );
                     })}
                 </DataTableCard>

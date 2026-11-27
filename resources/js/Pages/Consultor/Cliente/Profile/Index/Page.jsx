@@ -22,6 +22,7 @@ import {
     IconUsers,
 } from '@tabler/icons-react';
 import Layout from "@/Layouts/UserLayout/Layout.jsx";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 const getClientName = (client) => {
     if (client?.tipo_pessoa === 'pf') {
@@ -168,7 +169,7 @@ export default function Page({clients, filters = {}}) {
                     const document = getClientDocument(client);
 
                     return (
-                        <TableRow key={client.id}>
+                        <ClickableTableRow key={client.id} href={route('consultor.user.cliente.show', client.id)}>
                             <TableCell>
                                 <InfoCell
                                     title={name || 'Não informado'}
@@ -235,7 +236,7 @@ export default function Page({clients, filters = {}}) {
                                     {/*/>*/}
                                 </Stack>
                             </TableCell>
-                        </TableRow>
+                        </ClickableTableRow>
                     );
                 })}
             </DataTableCard>

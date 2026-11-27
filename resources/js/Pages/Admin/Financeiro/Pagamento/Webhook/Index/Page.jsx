@@ -16,6 +16,7 @@ import {
     Typography,
 } from "@mui/material";
 import Grid from "@mui/material/Grid2";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 const statusLabels = {
     received: "Recebido",
@@ -192,7 +193,7 @@ export default function Page({
                             <TableBody>
                                 {events?.data?.length > 0 ? (
                                     events.data.map((event) => (
-                                        <TableRow key={event.id}>
+                                        <ClickableTableRow key={event.id} href={route("admin.financeiro.payment-webhooks.show", event.id)}>
                                             <TableCell>#{event.id}</TableCell>
                                             <TableCell>{providerLabels[event.provider] || event.provider}</TableCell>
                                             <TableCell>{event.event_type || "-"}</TableCell>
@@ -213,7 +214,7 @@ export default function Page({
                                                     </Button>
                                                 </Link>
                                             </TableCell>
-                                        </TableRow>
+                                        </ClickableTableRow>
                                     ))
                                 ) : (
                                     <TableRow>

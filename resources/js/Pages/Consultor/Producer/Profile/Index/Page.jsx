@@ -11,6 +11,7 @@ import { Button, Chip, TableCell, TableRow, Typography } from '@mui/material';
 import { IconEye, IconPlus, IconUserBolt } from '@tabler/icons-react';
 
 import { getStatusLabel } from '@/Utils/statusLabels';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
 const STATUS_COLORS = {
@@ -114,7 +115,7 @@ export default function Page({ producers, filters = {} }) {
                 {items.map(p => {
                     const nome = p.nome || p.razao_social || p.nome_fantasia || '—';
                     return (
-                        <TableRow key={p.id} hover>
+                        <ClickableTableRow key={p.id} href={safeRoute('consultor.producer.profiles.show', p.id)}>
                             <TableCell>
                                 <InfoCell
                                     title={nome}
@@ -148,7 +149,7 @@ export default function Page({ producers, filters = {} }) {
                                     Ver
                                 </Button>
                             </TableCell>
-                        </TableRow>
+                        </ClickableTableRow>
                     );
                 })}
             </DataTableCard>

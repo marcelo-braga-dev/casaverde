@@ -9,6 +9,7 @@ import FilterTextField from '@/Components/Filters/FilterTextField';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Button, Chip, Stack, TableCell, TableRow, Typography } from '@mui/material';
 import { IconArrowRight, IconPlus, IconUserDollar } from '@tabler/icons-react';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -101,7 +102,7 @@ export default function Page({ consultores = [], filters = {} }) {
                 {items.map(c => {
                     const st = STATUS_MAP[String(c.status)] ?? { label: c.status_nome ?? c.status ?? '—', color: 'default' };
                     return (
-                        <TableRow key={c.id} hover>
+                        <ClickableTableRow key={c.id} href={safeRoute('admin.user.consultor.show', c.id)}>
                             <TableCell>
                                 <InfoCell title={c.name} subtitle={`#${c.id}`} color="primary.main" />
                             </TableCell>
@@ -125,7 +126,7 @@ export default function Page({ consultores = [], filters = {} }) {
                                     </Button>
                                 </Stack>
                             </TableCell>
-                        </TableRow>
+                        </ClickableTableRow>
                     );
                 })}
             </DataTableCard>

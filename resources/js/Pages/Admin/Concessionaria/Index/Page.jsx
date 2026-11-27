@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { IconEye, IconPlus, IconSettings } from "@tabler/icons-react";
 import formatCurrency from "@/Utils/formatCurrency.js";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 export default function Page({ concessionarias }) {
     const items = concessionarias?.data ?? [];
@@ -57,7 +58,7 @@ export default function Page({ concessionarias }) {
                                 )}
 
                                 {items.map((item) => (
-                                    <TableRow key={item.id}>
+                                    <ClickableTableRow key={item.id} href={route("admin.concessionaria.show", item.id)}>
                                         <TableCell>{item.nome}</TableCell>
                                         <TableCell>{item.tarifa_gd2 != null ? formatCurrency(item.tarifa_gd2) : "Não informado"}</TableCell>
                                         <TableCell>{item.estado ?? "Não informado"}</TableCell>
@@ -75,7 +76,7 @@ export default function Page({ concessionarias }) {
                                                 </Button>
                                             </Link>
                                         </TableCell>
-                                    </TableRow>
+                                    </ClickableTableRow>
                                 ))}
                             </TableBody>
                         </Table>

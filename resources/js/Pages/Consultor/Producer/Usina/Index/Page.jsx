@@ -10,6 +10,7 @@ import { Button, Chip, TableCell, TableRow, Typography } from '@mui/material';
 import { IconEye, IconPlus, IconSolarPanel2 } from '@tabler/icons-react';
 
 import { getStatusLabel } from '@/Utils/statusLabels';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
 export default function Page({ usinas, filters = {} }) {
@@ -94,7 +95,7 @@ export default function Page({ usinas, filters = {} }) {
                 }
             >
                 {items.map(u => (
-                    <TableRow key={u.id} hover>
+                    <ClickableTableRow key={u.id} href={safeRoute('consultor.producer.usinas.show', u.id)}>
                         <TableCell>
                             <Typography variant="body2" sx={{ fontWeight: 700 }}>
                                 {u.usina_nome ?? `Usina #${u.id}`}
@@ -130,7 +131,7 @@ export default function Page({ usinas, filters = {} }) {
                                 Ver
                             </Button>
                         </TableCell>
-                    </TableRow>
+                    </ClickableTableRow>
                 ))}
             </DataTableCard>
         </Layout>

@@ -14,6 +14,7 @@ import {
     Typography,
 } from "@mui/material";
 import Grid from "@mui/material/Grid2";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 const providerLabels = {
     mercado_pago: "Mercado Pago",
@@ -95,7 +96,7 @@ export default function Page({accounts}) {
                             <TableBody>
                                 {accounts?.data?.length > 0 ? (
                                     accounts.data.map((account) => (
-                                        <TableRow key={account.id}>
+                                        <ClickableTableRow key={account.id} href={route("admin.financeiro.payment-provider-accounts.show", account.id)}>
                                             <TableCell>#{account.id}</TableCell>
 
                                             <TableCell>{account.name}</TableCell>
@@ -133,7 +134,7 @@ export default function Page({accounts}) {
                                                     </Link>
                                                 </Stack>
                                             </TableCell>
-                                        </TableRow>
+                                        </ClickableTableRow>
                                     ))
                                 ) : (
                                     <TableRow>

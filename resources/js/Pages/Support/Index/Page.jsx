@@ -25,6 +25,7 @@ import {
     IconPlus,
     IconTicket,
 } from '@tabler/icons-react';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -202,7 +203,7 @@ export default function Page({ tickets, filters = {}, summary = {}, statusOpts =
                     }
                 >
                     {items.map(ticket => (
-                        <TableRow key={ticket.id} hover sx={{ cursor: 'pointer' }} onClick={() => router.visit(safeRoute('support.tickets.show', ticket.id))}>
+                        <ClickableTableRow key={ticket.id} href={safeRoute('support.tickets.show', ticket.id)}>
                             <TableCell>
                                 <Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'primary.main' }}>
                                     {ticket.ticket_code}
@@ -261,7 +262,7 @@ export default function Page({ tickets, filters = {}, summary = {}, statusOpts =
                                     Ver
                                 </Button>
                             </TableCell>
-                        </TableRow>
+                        </ClickableTableRow>
                     ))}
                 </DataTableCard>
             </Stack>

@@ -19,6 +19,7 @@ import {
 } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import {IconFileExcel, IconFileTypePdf} from "@tabler/icons-react";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 export default function Page({ report, filters = {}, statuses = [], providers = [] }) {
     const { data, setData, get, processing } = useForm({
@@ -224,7 +225,7 @@ export default function Page({ report, filters = {}, statuses = [], providers = 
 
                                 <TableBody>
                                     {report.items.map((payment) => (
-                                        <TableRow key={payment.id}>
+                                        <ClickableTableRow key={payment.id} href={route("admin.financeiro.pagamentos.show", payment.id)}>
                                             <TableCell>#{payment.id}</TableCell>
                                             <TableCell>{payment.client_name}</TableCell>
                                             <TableCell>{payment.provider}</TableCell>
@@ -238,7 +239,7 @@ export default function Page({ report, filters = {}, statuses = [], providers = 
                                                     </Button>
                                                 </Link>
                                             </TableCell>
-                                        </TableRow>
+                                        </ClickableTableRow>
                                     ))}
                                 </TableBody>
                             </Table>

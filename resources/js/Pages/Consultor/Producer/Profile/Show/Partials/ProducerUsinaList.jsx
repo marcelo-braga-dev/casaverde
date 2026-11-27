@@ -13,6 +13,7 @@ import {
     TableRow,
 } from "@mui/material";
 import {IconEye, IconFileText} from "@tabler/icons-react";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 const ProducerUsinaList = ({ profile, usinaLinks = [] }) => {
     const sortedLinks = [...usinaLinks].sort((a, b) => {
@@ -51,7 +52,7 @@ const ProducerUsinaList = ({ profile, usinaLinks = [] }) => {
                             )}
 
                             {sortedLinks.map((item) => (
-                                <TableRow key={item.id}>
+                                <ClickableTableRow key={item.id} href={route("consultor.producer.usinas.show", item.id)}>
                                     <TableCell>{`${item?.usina_nome}`}</TableCell>
                                     <TableCell align="center">{item?.active_client_links.length}</TableCell>
                                     <TableCell align="center">
@@ -73,7 +74,7 @@ const ProducerUsinaList = ({ profile, usinaLinks = [] }) => {
                                             </Button>
                                         </Link>
                                     </TableCell>
-                                </TableRow>
+                                </ClickableTableRow>
                             ))}
                         </TableBody>
                     </Table>

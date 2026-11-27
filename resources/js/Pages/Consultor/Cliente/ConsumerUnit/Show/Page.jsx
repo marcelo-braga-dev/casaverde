@@ -34,6 +34,7 @@ import {
 import { useState } from "react";
 import formatCurrency from "@/Utils/formatCurrency.js";
 import { getStatusLabel } from "@/Utils/statusLabels.js";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 const UC_STATUS_MAP = {
     active: { label: "Ativa", color: "success" },
@@ -316,7 +317,7 @@ export default function Page({ consumerUnit, bills }) {
                                     const contractStatus = CONTRACT_STATUS_MAP[contract.status] ?? { label: contract.status, color: "default" };
 
                                     return (
-                                        <TableRow key={contract.id} hover>
+                                        <ClickableTableRow key={contract.id} href={route("consultor.cliente.contratos.show", contract.id)}>
                                             <TableCell sx={{ fontFamily: "monospace", fontWeight: 700 }}>{contract.contract_code}</TableCell>
                                             <TableCell>
                                                 <Chip label={contractStatus.label} color={contractStatus.color} size="small" />
@@ -328,7 +329,7 @@ export default function Page({ consumerUnit, bills }) {
                                                     <Button size="small" variant="outlined">Ver</Button>
                                                 </Link>
                                             </TableCell>
-                                        </TableRow>
+                                        </ClickableTableRow>
                                     );
                                 })}
                             </TableBody>
@@ -363,7 +364,7 @@ export default function Page({ consumerUnit, bills }) {
                                 )}
 
                                 {billItems.map((bill) => (
-                                    <TableRow key={bill.id} hover>
+                                    <ClickableTableRow key={bill.id} href={route("consultor.cliente.faturas.show", bill.id)}>
                                         <TableCell>{bill.reference_label ?? "—"}</TableCell>
                                         <TableCell>{bill.concessionaria?.nome ?? "—"}</TableCell>
                                         <TableCell>{bill.usina?.usina_nome ?? "—"}</TableCell>
@@ -378,7 +379,7 @@ export default function Page({ consumerUnit, bills }) {
                                                 <Button size="small" variant="outlined">Ver</Button>
                                             </Link>
                                         </TableCell>
-                                    </TableRow>
+                                    </ClickableTableRow>
                                 ))}
                             </TableBody>
                         </Table>

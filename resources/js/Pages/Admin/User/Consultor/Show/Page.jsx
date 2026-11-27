@@ -37,6 +37,7 @@ import AccessHistoryCard from '@/Components/Acesso/AccessHistoryCard.jsx';
 import { useState } from 'react';
 
 import { getStatusLabel } from '@/Utils/statusLabels';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
 function initials(name = '') {
@@ -99,7 +100,7 @@ function DataTable({ title, items = [], columns, routeName, emptyText, icon, gra
                             </TableHead>
                             <TableBody>
                                 {items.map(item => (
-                                    <TableRow key={item.id} hover>
+                                    <ClickableTableRow key={item.id} href={safeRoute(routeName, item.id)}>
                                         {columns.map(c => (
                                             <TableCell key={c.label}>{c.render(item)}</TableCell>
                                         ))}
@@ -109,7 +110,7 @@ function DataTable({ title, items = [], columns, routeName, emptyText, icon, gra
                                                 Ver
                                             </Button>
                                         </TableCell>
-                                    </TableRow>
+                                    </ClickableTableRow>
                                 ))}
                             </TableBody>
                         </Table>

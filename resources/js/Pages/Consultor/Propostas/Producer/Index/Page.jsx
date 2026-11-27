@@ -8,6 +8,7 @@ import FilterTextField from '@/Components/Filters/FilterTextField';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Button, Chip, Stack, TableCell, TableRow, Typography } from '@mui/material';
 import { IconBolt, IconEye, IconPlus } from '@tabler/icons-react';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -109,7 +110,7 @@ export default function Page({ proposals, filters = {} }) {
                 }
             >
                 {items.map(p => (
-                    <TableRow key={p.id} hover>
+                    <ClickableTableRow key={p.id} href={safeRoute('consultor.propostas.produtor.show', p.id)}>
                         <TableCell>
                             <Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'primary.main' }}>
                                 {p.proposal_code ?? `#${p.id}`}
@@ -136,7 +137,7 @@ export default function Page({ proposals, filters = {} }) {
                                 Ver
                             </Button>
                         </TableCell>
-                    </TableRow>
+                    </ClickableTableRow>
                 ))}
             </DataTableCard>
         </Layout>

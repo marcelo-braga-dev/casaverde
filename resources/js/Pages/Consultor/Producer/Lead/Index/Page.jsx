@@ -16,6 +16,7 @@ import {
 import {IconEye, IconPlus, IconUsers} from "@tabler/icons-react";
 
 import { getStatusLabel } from '@/Utils/statusLabels';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 const Page = ({leads}) => {
     const items = leads?.data ?? [];
 
@@ -64,7 +65,7 @@ const Page = ({leads}) => {
 
                             <TableBody>
                                 {items.map((lead) => (
-                                    <TableRow key={lead.id}>
+                                    <ClickableTableRow key={lead.id} href={route("consultor.producer.leads.show", lead.id)}>
                                         <TableCell>#{lead.id}</TableCell>
                                         <TableCell>{getProducerName(lead)}</TableCell>
                                         <TableCell>{lead?.consultor?.name ?? "Não informado"}</TableCell>
@@ -87,7 +88,7 @@ const Page = ({leads}) => {
                                                 </Button>
                                             </Link>
                                         </TableCell>
-                                    </TableRow>
+                                    </ClickableTableRow>
                                 ))}
                             </TableBody>
                         </Table>

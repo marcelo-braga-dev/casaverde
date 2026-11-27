@@ -29,6 +29,7 @@ import {
     IconLeaf,
     IconWallet,
 } from '@tabler/icons-react';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(name, params) {
     try { return typeof route === 'function' && route().has(name) ? route(name, params) : '#'; }
@@ -250,7 +251,7 @@ export default function Page({ dashboard }) {
                                             </TableHead>
                                             <TableBody>
                                                 {bills.map(b => (
-                                                    <TableRow key={b.id} hover>
+                                                    <ClickableTableRow key={b.id} href={safeRoute('cliente.faturas.show', b.id)}>
                                                         <TableCell>
                                                             <Stack direction="row" alignItems="center" gap={0.5}>
                                                                 <IconCalendar size={13} style={{ opacity: 0.5 }} />
@@ -263,7 +264,7 @@ export default function Page({ dashboard }) {
                                                         <TableCell align="right">
                                                             <Button component={Link} href={safeRoute('cliente.faturas.show', b.id)} size="small" variant="text">Ver</Button>
                                                         </TableCell>
-                                                    </TableRow>
+                                                    </ClickableTableRow>
                                                 ))}
                                             </TableBody>
                                         </Table>
@@ -305,7 +306,7 @@ export default function Page({ dashboard }) {
                                             </TableHead>
                                             <TableBody>
                                                 {charges.map(c => (
-                                                    <TableRow key={c.id} hover>
+                                                    <ClickableTableRow key={c.id} href={safeRoute('cliente.cobrancas.show', c.id)}>
                                                         <TableCell><Typography variant="body2">{c.reference_label ?? `${c.reference_month}/${c.reference_year}`}</Typography></TableCell>
                                                         <TableCell><Typography variant="body2" sx={{ fontWeight: 700 }}>{formatMoney(c.final_amount ?? 0)}</Typography></TableCell>
                                                         <TableCell><Typography variant="body2" color="success.main">-{formatMoney(c.discount_amount ?? 0)}</Typography></TableCell>
@@ -313,7 +314,7 @@ export default function Page({ dashboard }) {
                                                         <TableCell align="right">
                                                             <Button component={Link} href={safeRoute('cliente.cobrancas.show', c.id)} size="small" variant="text">Ver</Button>
                                                         </TableCell>
-                                                    </TableRow>
+                                                    </ClickableTableRow>
                                                 ))}
                                             </TableBody>
                                         </Table>

@@ -20,6 +20,7 @@ import {
     Typography,
 } from "@mui/material";
 import Grid from "@mui/material/Grid2";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 const statusLabels = {
     draft: "Rascunho",
@@ -323,7 +324,7 @@ export default function Page({
                             <TableBody>
                                 {rows.length > 0 ? (
                                     rows.map((charge) => (
-                                        <TableRow key={charge.id} selected={selectedVisible.includes(charge.id)}>
+                                        <ClickableTableRow key={charge.id} selected={selectedVisible.includes(charge.id)} href={route("admin.financeiro.cobrancas.show", charge.id)}>
                                             <TableCell padding="checkbox">
                                                 {charge.status === "draft" && (
                                                     <Checkbox
@@ -386,7 +387,7 @@ export default function Page({
                                                     </Button>
                                                 </Link>
                                             </TableCell>
-                                        </TableRow>
+                                        </ClickableTableRow>
                                     ))
                                 ) : (
                                     <TableRow>

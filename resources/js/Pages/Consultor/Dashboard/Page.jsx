@@ -31,6 +31,7 @@ import {
     IconUserPlus,
     IconUsers,
 } from '@tabler/icons-react';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(routeName, params = undefined) {
     try {
@@ -426,7 +427,7 @@ export default function Page({ dashboard }) {
                                             </TableHead>
                                             <TableBody>
                                                 {recentClients.map((client) => (
-                                                    <TableRow key={client.id} hover>
+                                                    <ClickableTableRow key={client.id} href={safeRoute('consultor.user.cliente.show', client.id)}>
                                                         <TableCell>
                                                             <Typography
                                                                 variant="body2"
@@ -455,7 +456,7 @@ export default function Page({ dashboard }) {
                                                                 Ver
                                                             </Button>
                                                         </TableCell>
-                                                    </TableRow>
+                                                    </ClickableTableRow>
                                                 ))}
                                             </TableBody>
                                         </Table>
@@ -533,7 +534,7 @@ export default function Page({ dashboard }) {
                                             </TableHead>
                                             <TableBody>
                                                 {recentProposals.map((proposal) => (
-                                                    <TableRow key={proposal.id} hover>
+                                                    <ClickableTableRow key={proposal.id} href={safeRoute('consultor.propostas.cliente.show', proposal.id)}>
                                                         <TableCell>
                                                             <Typography
                                                                 variant="body2"
@@ -565,7 +566,7 @@ export default function Page({ dashboard }) {
                                                                 Ver
                                                             </Button>
                                                         </TableCell>
-                                                    </TableRow>
+                                                    </ClickableTableRow>
                                                 ))}
                                             </TableBody>
                                         </Table>

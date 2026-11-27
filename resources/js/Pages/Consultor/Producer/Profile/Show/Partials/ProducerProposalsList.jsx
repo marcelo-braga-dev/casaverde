@@ -13,6 +13,7 @@ import {
     TableRow,
 } from "@mui/material";
 import {IconEye,  IconFileText} from "@tabler/icons-react";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 const ProducerProposalsList = ({ profile, proposals = [] }) => {
     const items = [...proposals].sort((a, b) => b.id - a.id);
@@ -50,7 +51,7 @@ const ProducerProposalsList = ({ profile, proposals = [] }) => {
                             )}
 
                             {items.map((proposal) => (
-                                <TableRow key={proposal.id}>
+                                <ClickableTableRow key={proposal.id} href={route("consultor.propostas.produtor.show", proposal.id)}>
                                     <TableCell>{proposal.created_at}</TableCell>
                                     <TableCell>{proposal.proposal_code ?? `#${proposal.id}`}</TableCell>
                                     <TableCell>
@@ -91,7 +92,7 @@ const ProducerProposalsList = ({ profile, proposals = [] }) => {
                                                 </Button>
                                             </Link>
                                     </TableCell>
-                                </TableRow>
+                                </ClickableTableRow>
                             ))}
                         </TableBody>
                     </Table>

@@ -10,6 +10,7 @@ import {
     Typography,
 } from '@mui/material';
 import { IconBolt, IconEye } from '@tabler/icons-react';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -52,7 +53,7 @@ export default function Page({ contratos = [] }) {
                 {contratos.map(c => {
                     const st = STATUS_MAP[c.status] ?? { label: c.status ?? 'Sem status', color: 'default' };
                     return (
-                        <TableRow key={c.id} hover>
+                        <ClickableTableRow key={c.id} href={safeRoute('cliente.contratos.show', c.id)}>
                             <TableCell>
                                 <Typography variant="body2" sx={{ fontWeight: 700 }}>{c.contract_code ?? `#${c.id}`}</Typography>
                             </TableCell>
@@ -77,7 +78,7 @@ export default function Page({ contratos = [] }) {
                                     Ver
                                 </Button>
                             </TableCell>
-                        </TableRow>
+                        </ClickableTableRow>
                     );
                 })}
             </DataTableCard>

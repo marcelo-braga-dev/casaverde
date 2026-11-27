@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import { IconBolt, IconEye, IconPlus, IconSearch } from "@tabler/icons-react";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 const STATUS_MAP = {
     active: { label: "Ativa", color: "success" },
@@ -127,7 +128,7 @@ const Page = ({ consumerUnits, filters = {} }) => {
                                     const usina = uc.active_usina_link?.usina ?? null;
 
                                     return (
-                                        <TableRow key={uc.id} hover>
+                                        <ClickableTableRow key={uc.id} href={route("consultor.cliente.consumer-units.show", uc.id)}>
                                             <TableCell sx={{ fontFamily: "monospace", fontWeight: 700 }}>
                                                 {uc.uc_code}
                                             </TableCell>
@@ -158,7 +159,7 @@ const Page = ({ consumerUnits, filters = {} }) => {
                                                     </Button>
                                                 </Link>
                                             </TableCell>
-                                        </TableRow>
+                                        </ClickableTableRow>
                                     );
                                 })}
                             </TableBody>

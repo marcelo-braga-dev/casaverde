@@ -18,6 +18,7 @@ import {
     Typography,
 } from '@mui/material';
 import { IconEye, IconSolarPanel } from '@tabler/icons-react';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -123,7 +124,7 @@ export default function Page({ usinas, profile }) {
                                             const pct        = disponivel > 0 ? Math.min(100, (alocado / disponivel) * 100) : 0;
 
                                             return (
-                                                <TableRow key={usina.id} hover>
+                                                <ClickableTableRow key={usina.id} href={safeRoute('produtor.usinas.show', usina.id)}>
                                                     <TableCell>
                                                         <Typography variant="body2" sx={{ fontWeight: 700 }}>
                                                             {usina.usina_nome ?? `Usina #${usina.id}`}
@@ -174,7 +175,7 @@ export default function Page({ usinas, profile }) {
                                                             Ver
                                                         </Button>
                                                     </TableCell>
-                                                </TableRow>
+                                                </ClickableTableRow>
                                             );
                                         })}
                                     </TableBody>

@@ -14,6 +14,7 @@ import {
     Typography,
 } from '@mui/material';
 import { IconEye, IconFileInvoice } from '@tabler/icons-react';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -70,7 +71,7 @@ const ConcessionaireBillsList = ({ bills = [], admin = false }) => {
                                 const status = STATUS_MAP[bill.review_status] ?? { label: bill.review_status ?? '—', color: 'default' };
 
                                 return (
-                                    <TableRow key={bill.id} hover>
+                                    <ClickableTableRow key={bill.id} href={safeRoute('consultor.cliente.faturas.show', bill.id)}>
                                         <TableCell>
                                             <Typography variant="body2" sx={{ fontWeight: 700 }}>
                                                 {bill.reference_label ?? `${bill.reference_month}/${bill.reference_year}`}
@@ -99,7 +100,7 @@ const ConcessionaireBillsList = ({ bills = [], admin = false }) => {
                                                 </Button>
                                             </TableCell>
                                         )}
-                                    </TableRow>
+                                    </ClickableTableRow>
                                 );
                             })}
                         </TableBody>

@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import { IconEye, IconFileCertificate, IconSearch } from "@tabler/icons-react";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 const Page = ({ contracts, filters = {} }) => {
     const { data, setData } = useForm({
@@ -118,7 +119,7 @@ const Page = ({ contracts, filters = {} }) => {
                                 )}
 
                                 {items.map((contract) => (
-                                    <TableRow key={contract.id}>
+                                    <ClickableTableRow key={contract.id} href={route("consultor.cliente.contratos.show", contract.id)}>
                                         <TableCell>#{contract.id}</TableCell>
                                         <TableCell>{contract.contract_code}</TableCell>
                                         <TableCell>{contract?.client_profile?.display_name ?? "Não informado"}</TableCell>
@@ -134,7 +135,7 @@ const Page = ({ contracts, filters = {} }) => {
                                                 </Button>
                                             </Link>
                                         </TableCell>
-                                    </TableRow>
+                                    </ClickableTableRow>
                                 ))}
                             </TableBody>
                         </Table>

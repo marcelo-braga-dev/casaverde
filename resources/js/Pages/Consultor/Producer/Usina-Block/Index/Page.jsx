@@ -14,6 +14,7 @@ import {
     TableRow,
 } from "@mui/material";
 import { IconEye, IconFolderPlus, IconPlus } from "@tabler/icons-react";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 const Page = ({ blocks }) => {
     const items = blocks?.data ?? [];
@@ -50,7 +51,7 @@ const Page = ({ blocks }) => {
 
                             <TableBody>
                                 {items.map((block) => (
-                                    <TableRow key={block.id}>
+                                    <ClickableTableRow key={block.id} href={route("consultor.producer.usina-blocks.show", block.id)}>
                                         <TableCell>#{block.id}</TableCell>
                                         <TableCell>{block.nome}</TableCell>
                                         <TableCell>{block.descricao ?? "Não informado"}</TableCell>
@@ -68,7 +69,7 @@ const Page = ({ blocks }) => {
                                                 </Button>
                                             </Link>
                                         </TableCell>
-                                    </TableRow>
+                                    </ClickableTableRow>
                                 ))}
                             </TableBody>
                         </Table>

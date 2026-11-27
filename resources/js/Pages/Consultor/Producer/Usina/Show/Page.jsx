@@ -32,6 +32,7 @@ import {
 } from "@tabler/icons-react";
 import useAuthUser from "@/Hooks/useAuthUser.js";
 import { isAdmin } from "@/Utils/permissions.js";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -369,7 +370,7 @@ const Page = ({ usina }) => {
                                         {clients.map((link) => {
                                             const client = link.client_profile ?? link.clientProfile;
                                             return (
-                                                <TableRow key={link.id} hover>
+                                                <ClickableTableRow key={link.id} href={client?.id ? safeRoute('consultor.user.cliente.show', client.id) : null}>
                                                     <TableCell>
                                                         <Stack spacing={0.2}>
                                                             <Typography variant="body2" fontWeight={700}>
@@ -411,7 +412,7 @@ const Page = ({ usina }) => {
                                                             </Button>
                                                         </Tooltip>
                                                     </TableCell>
-                                                </TableRow>
+                                                </ClickableTableRow>
                                             );
                                         })}
                                     </TableBody>

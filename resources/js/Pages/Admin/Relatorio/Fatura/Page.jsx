@@ -29,6 +29,7 @@ import {
 } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import { IconAlertTriangle, IconCircleCheck, IconEye, IconFileExcel, IconFileTypePdf, IconPlus } from "@tabler/icons-react";
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function MetricCard({ title, value, money = false }) {
     return (
@@ -370,7 +371,7 @@ export default function Page({
                                 </TableHead>
                                 <TableBody>
                                     {items.map((bill) => (
-                                        <TableRow key={bill.id} selected={selectedVisible.includes(bill.id)}>
+                                        <ClickableTableRow key={bill.id} selected={selectedVisible.includes(bill.id)} href={route("consultor.cliente.faturas.show", bill.id)}>
                                             <TableCell padding="checkbox">
                                                 {eligibleIds.includes(bill.id) ? (
                                                     <Checkbox
@@ -404,7 +405,7 @@ export default function Page({
                                                     Ver
                                                 </Button>
                                             </TableCell>
-                                        </TableRow>
+                                        </ClickableTableRow>
                                     ))}
                                 </TableBody>
                             </Table>

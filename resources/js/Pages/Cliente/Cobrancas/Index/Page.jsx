@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { IconAlertTriangle, IconCash, IconEye, IconWallet } from '@tabler/icons-react';
+import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -133,7 +134,7 @@ export default function Page({ cobrancas, filters = {}, totais = {} }) {
                     {items.map(c => {
                         const st = STATUS_MAP[c.status] ?? { label: c.status, color: 'default' };
                         return (
-                            <TableRow key={c.id} hover>
+                            <ClickableTableRow key={c.id} href={safeRoute('cliente.cobrancas.show', c.id)}>
                                 <TableCell>
                                     <Typography variant="body2" sx={{ fontWeight: 700 }}>
                                         {c.reference_label ?? `${c.reference_month}/${c.reference_year}`}
@@ -163,7 +164,7 @@ export default function Page({ cobrancas, filters = {}, totais = {} }) {
                                         Ver
                                     </Button>
                                 </TableCell>
-                            </TableRow>
+                            </ClickableTableRow>
                         );
                     })}
                 </DataTableCard>
