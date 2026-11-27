@@ -73,11 +73,13 @@ export default function Page({ producers, filters = {} }) {
                             label="Status" value={data.status}
                             onChange={v => setData('status', v)}
                             options={[
-                                { value: 'ativo',          label: 'Ativo' },
-                                { value: 'prospect',       label: 'Prospecto' },
-                                { value: 'lead',           label: 'Lead' },
-                                { value: 'em_integracao',  label: 'Em Integração' },
-                                { value: 'inativo',        label: 'Inativo' },
+                                { value: 'lead',             label: 'Lead' },
+                                { value: 'prospect',         label: 'Prospecção' },
+                                { value: 'proposta_emitida', label: 'Proposta emitida' },
+                                { value: 'em_integracao',    label: 'Em integração' },
+                                { value: 'ativo',            label: 'Ativo' },
+                                { value: 'inativo',          label: 'Inativo' },
+                                { value: 'cancelado',        label: 'Cancelado' },
                             ]}
                         />
                     </FilterBar>

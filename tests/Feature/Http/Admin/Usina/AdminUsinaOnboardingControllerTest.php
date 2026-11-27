@@ -51,6 +51,32 @@ describe('Quadro de onboarding de usinas', function () {
                 ->where('availableUsinas.0.usina_nome', 'Usina operando'));
     });
 
+    it('filters the board by usina name and consultor and flags stalled usinas', function () {
+        $consultor = User::factory()->consultor()->create();
+        UsinaSolar::factory()->create([
+            'usina_nome' => 'UFV Serra Azul',
+            'consultor_user_id' => $consultor->id,
+            'onboarding_stage' => UsinaOnboardingStage::LeaseAgreement,
+            'onboarding_stage_changed_at' => now()->subDays(20),
+        ]);
+        UsinaSolar::factory()->create([
+            'usina_nome' => 'UFV Vale Verde',
+            'onboarding_stage' => UsinaOnboardingStage::DocumentAnalysis,
+            'onboarding_stage_changed_at' => now()->subDays(2),
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.usinas.onboarding.index', ['search' => 'Serra']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('usinas', 1)
+                ->where('usinas.0.usina_nome', 'UFV Serra Azul')
+                ->where('usinas.0.stalled', true));
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.usinas.onboarding.index', ['consultor_id' => $consultor->id]))
+            ->assertInertia(fn (Assert $page) => $page->has('usinas', 1));
+    });
+
     it('moves a usina to another stage and restarts the stage clock', function () {
         $usina = UsinaSolar::factory()->create([
             'onboarding_stage' => UsinaOnboardingStage::DocumentAnalysis,

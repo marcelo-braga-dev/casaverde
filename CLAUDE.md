@@ -119,6 +119,7 @@ Redirecionamento pós-login (`app/Http/Middleware/RedirectUserByRole.php`):
 - Criação inline (proposta de produtor do consultor, `consultor.propostas.produtor.*`): `CreateOrFindProducerProfileService` busca por CPF/CNPJ em `ProducerProfile`; se não existir, cria `UserContact` → `ProducerProfile` (status `prospect`) e a regra de taxa de administração padrão (`default_producer_fee_percentage`).
 - Não duplicar produtor por CPF/CNPJ: buscar primeiro em `ProducerProfile`. (O módulo legado `auth/*` — `ProdutorPropostaRepository` — ainda busca em `UserData` e cria `User`/`UserData`; não replicar esse caminho em código novo.)
 - Ao excluir `ProducerProfile` (soft delete), CPF e CNPJ são zerados no evento `deleting`.
+- Status (`ProducerProfileStatus`): `lead → prospect → proposta_emitida → em_integracao → ativo`, mais `inativo`/`cancelado`; `status_changed_at` gravado no `saving`. Quadro de Produtores (`consultor.producer.quadro.*`, admin + consultor com escopo de carteira, `MoveProducerProfileStatusService`) mantém `is_active_producer` (true só em `ativo`). Nova proposta só move de `lead`/`prospect` para `proposta_emitida`.
 
 ### Cliente
 - `ClientProfile` armazena CPF/CNPJ diretamente (não via `UserData`).
@@ -180,6 +181,7 @@ Models com SoftDeletes: `User`, `ClientProfile`, `ProducerProfile`, `UsinaSolar`
 app/Enums/
 ├── Alert/     OperationalAlertSeverity, OperationalAlertStatus
 ├── Cliente/   ClientProfileStatus, ClientUsinaLinkStatus, ContractStatus
+├── Produtor/  ProducerProfileStatus
 ├── Cobranca/  CustomerChargeStatus
 ├── Fatura/    BillParserStatus, BillReviewStatus
 ├── Pagamento/ PaymentSlipStatus
@@ -326,7 +328,7 @@ Templates com placeholders `{{variavel}}` armazenados em `WhatsAppMessageTemplat
 ```
 resources/js/
 ├── Pages/        (páginas JSX por domínio: Admin, Auth, Consultor, Cliente, Produtor...)
-├── Components/   (DataTable, Modal, Forms, Charts, PDF, Filters...)
+├── Components/   (DataTable, Modal, Forms, Charts, PDF, Filters, Kanban...)
 ├── Layouts/
 │   ├── AppShell/ (AppSidebar, AppHeader, AppBreadcrumbs, AppMobileDrawer...)
 │   └── DashboardLayout/
@@ -339,7 +341,9 @@ resources/js/
 └── Contexts/
 ```
 
-Menu construído com base em `auth.user.role_name` — segurança real sempre no backend.
+Menu construído com base em `auth.user.role_name` — segurança real sempre no backend. O quadro (kanban) de cada domínio é sempre o primeiro submenu (Clientes, Produtores, Usinas).
+
+Quadros kanban (Clientes, Produtores, Onboarding de Usinas) usam `Components/Kanban/` (`KanbanBoard`, `KanbanCard`, `KanbanColumn`, `KanbanFilters`, `KanbanSummary`): arrastar e soltar, menu ⋮ com "Mover para", colunas recolhíveis, confirmação e atualização otimista. Novo quadro deve reutilizá-los.
 
 ---
 

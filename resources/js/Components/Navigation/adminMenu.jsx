@@ -33,14 +33,14 @@ export const adminMenu = [
         cor: 'orange',
         subItems: [
             {
-                id: 'cliente-index',
-                title: 'Clientes',
-                link: safeRoute('consultor.user.cliente.index'),
-            },
-            {
                 id: 'cliente-quadro',
                 title: 'Quadro de Clientes',
                 link: safeRoute('consultor.user.cliente-quadro.index'),
+            },
+            {
+                id: 'cliente-index',
+                title: 'Clientes',
+                link: safeRoute('consultor.user.cliente.index'),
             },
             {
                 id: 'propostas-cliente-index',
@@ -65,6 +65,11 @@ export const adminMenu = [
         id: 'produtores',
         cor: 'blue',
         subItems: [
+            {
+                id: 'produtores-quadro',
+                title: 'Quadro de Produtores',
+                link: safeRoute('consultor.producer.quadro.index'),
+            },
             // {
             //     id: 'producer-leads-index',
             //     title: 'Produtores',
@@ -98,6 +103,7 @@ export const adminMenu = [
         id: 'usinas-solar',
         cor: 'blue',
         subItems: [
+            {id: 'usinas-onboarding', title: 'Onboarding de Usinas', link: safeRoute('admin.usinas.onboarding.index')},
             {
                 id: 'usinas-index',
                 title: 'Usinas',
@@ -108,7 +114,6 @@ export const adminMenu = [
                 title: 'Blocos de Usinas',
                 link: safeRoute('consultor.producer.usina-blocks.index'),
             },
-            {id: 'usinas-onboarding', title: 'Onboarding de Usinas', link: safeRoute('admin.usinas.onboarding.index')},
             {id: 'usinas-gestao', title: 'Gestão de Energia', link: safeRoute('admin.usinas.management')},
             // {id: 'usinas-vinculos', title: 'Alocação Cliente/Usina', link: safeRoute('admin.usinas.links.index')},
             {id: 'usinas-geracao', title: 'Geração Mensal', link: safeRoute('admin.usinas.generation.index')},

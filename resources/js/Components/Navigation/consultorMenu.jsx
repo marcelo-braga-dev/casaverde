@@ -42,14 +42,14 @@ export const consultorMenu = [
         id: 'clientes',
         subItems: [
             {
-                id: 'cliente-index',
-                title: 'Carteira de Clientes',
-                link: safeRoute('consultor.user.cliente.index'),
-            },
-            {
                 id: 'cliente-quadro',
                 title: 'Quadro de Clientes',
                 link: safeRoute('consultor.user.cliente-quadro.index'),
+            },
+            {
+                id: 'cliente-index',
+                title: 'Carteira de Clientes',
+                link: safeRoute('consultor.user.cliente.index'),
             },
             {
                 id: 'propostas-cliente-index',
@@ -73,6 +73,11 @@ export const consultorMenu = [
         icon: <IconUserBolt />,
         id: 'produtores',
         subItems: [
+            {
+                id: 'produtores-quadro',
+                title: 'Quadro de Produtores',
+                link: safeRoute('consultor.producer.quadro.index'),
+            },
             {
                 id: 'produtores-profile',
                 title: 'Produtores Cadastrados',

@@ -62,6 +62,11 @@ enum ClientProfileStatus: string
         return in_array($this, [self::Inactive, self::Cancelled], true);
     }
 
+    public static function closedValues(): array
+    {
+        return array_values(array_map(fn (self $status) => $status->value, array_filter(self::cases(), fn (self $status) => $status->isClosed())));
+    }
+
     public static function options(): array
     {
         return array_map(fn (self $status) => [

@@ -25,3 +25,7 @@ export const daysLabel = (days) => {
     if (days === 0) return 'Hoje';
     return days === 1 ? '1 dia' : `${days} dias`;
 };
+
+export const formatNumber = (value, unit, digits = 0) => (value === null || value === undefined
+    ? null
+    : `${Number(value).toLocaleString('pt-BR', { maximumFractionDigits: digits })}${unit ? ` ${unit}` : ''}`);

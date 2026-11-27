@@ -72,10 +72,7 @@ class ClientProfileRepository
             ? $user->id
             : (isset($filters['consultor_id']) && $filters['consultor_id'] !== '' ? (int) $filters['consultor_id'] : null);
 
-        $closed = array_map(
-            fn (ClientProfileStatus $status) => $status->value,
-            array_filter(ClientProfileStatus::cases(), fn (ClientProfileStatus $status) => $status->isClosed())
-        );
+        $closed = ClientProfileStatus::closedValues();
 
         $query = ClientProfile::query()
             ->with([

@@ -1,12 +1,10 @@
 import { Box, IconButton, Stack, Tooltip, Typography, alpha } from '@mui/material';
 import { useDroppable } from '@dnd-kit/core';
 import { IconChevronLeft, IconChevronRight, IconInbox } from '@tabler/icons-react';
-import { formatCurrency } from './format';
 
-export default function StageColumn({ stage, clients, collapsed, onToggle, children }) {
+export default function KanbanColumn({ stage, items, summary, collapsed, onToggle, emptyText = 'Arraste um cartão para cá', children }) {
     const { setNodeRef, isOver } = useDroppable({ id: stage.value });
-    const total = clients.reduce((sum, client) => sum + (Number(client.valor_medio) || 0), 0);
-    const stalled = clients.filter((client) => client.stalled).length;
+    const stalled = items.filter((item) => item.stalled).length;
 
     if (collapsed) {
         return (
@@ -26,7 +24,7 @@ export default function StageColumn({ stage, clients, collapsed, onToggle, child
             >
                 <IconChevronRight size={16} />
                 <Box sx={{ minWidth: 26, height: 22, px: 0.75, borderRadius: 11, bgcolor: alpha(stage.color, 0.14), color: stage.color, fontSize: '0.72rem', fontWeight: 800, display: 'grid', placeItems: 'center' }}>
-                    {clients.length}
+                    {items.length}
                 </Box>
                 <Typography sx={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontWeight: 800, fontSize: '0.8rem', color: 'text.secondary', whiteSpace: 'nowrap' }}>
                     {stage.label}
@@ -50,7 +48,7 @@ export default function StageColumn({ stage, clients, collapsed, onToggle, child
                     <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: stage.color, boxShadow: `0 0 0 4px ${alpha(stage.color, 0.15)}`, flexShrink: 0 }} />
                     <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', flex: 1 }} noWrap>{stage.label}</Typography>
                     <Box sx={{ minWidth: 26, height: 22, px: 0.75, borderRadius: 11, bgcolor: alpha(stage.color, 0.14), color: stage.color, fontSize: '0.72rem', fontWeight: 800, display: 'grid', placeItems: 'center' }}>
-                        {clients.length}
+                        {items.length}
                     </Box>
                     {onToggle && (
                         <Tooltip title="Recolher coluna">
@@ -64,10 +62,8 @@ export default function StageColumn({ stage, clients, collapsed, onToggle, child
                     <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }} noWrap>{stage.description}</Typography>
                 </Stack>
                 <Stack direction="row" gap={1.5} sx={{ mt: 0.75, pl: 2.25 }}>
-                    {total > 0 && (
-                        <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: 'text.primary' }}>
-                            {formatCurrency(total)}<Typography component="span" sx={{ fontSize: '0.68rem', color: 'text.secondary', fontWeight: 600 }}>/mês</Typography>
-                        </Typography>
+                    {summary && (
+                        <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: 'text.primary' }}>{summary}</Typography>
                     )}
                     {stalled > 0 && (
                         <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: 'warning.dark' }}>
@@ -91,10 +87,10 @@ export default function StageColumn({ stage, clients, collapsed, onToggle, child
                 }}
             >
                 {children}
-                {clients.length === 0 && (
+                {items.length === 0 && (
                     <Stack alignItems="center" justifyContent="center" gap={0.75} sx={{ flex: 1, py: 5, color: 'text.disabled' }}>
                         <IconInbox size={26} stroke={1.5} />
-                        <Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>Arraste um cliente para cá</Typography>
+                        <Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{emptyText}</Typography>
                     </Stack>
                 )}
             </Box>

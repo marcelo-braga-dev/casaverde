@@ -2,6 +2,7 @@
 
 namespace App\Services\Proposta;
 
+use App\Enums\Produtor\ProducerProfileStatus;
 use App\Models\Endereco\Address;
 use App\Models\Produtor\ProducerProfile;
 use App\Models\Proposta\ProducerProposal;
@@ -92,7 +93,10 @@ class CreateProducerProposalService
                 'notes' => $data['notes'] ?? null,
             ]);
 
-            $client->update(['status' => 'proposta_emitida']);
+            // Nova proposta para produtor já em integração ou ativo não o faz regredir.
+            if (in_array($client->status, [null, ProducerProfileStatus::Lead->value, ProducerProfileStatus::Prospect->value], true)) {
+                $client->update(['status' => ProducerProfileStatus::ProposalIssued->value]);
+            }
 
             return [
                 'proposal' => $proposal,

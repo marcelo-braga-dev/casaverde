@@ -2,8 +2,16 @@
 
 use App\Http\Controllers\Admin\Produtor\ProducerFeeRuleController;
 use App\Http\Controllers\Admin\Produtor\ProducerIdentidadeController;
+use App\Http\Controllers\Admin\Produtor\ProducerPipelineController;
 use App\Http\Controllers\Admin\Produtor\ProducerProfileController;
 use Illuminate\Support\Facades\Route;
+
+Route::name('producer.quadro.')
+    ->prefix('producer/quadro')
+    ->group(function () {
+        Route::get('/', [ProducerPipelineController::class, 'index'])->name('index');
+        Route::patch('/{producerProfile}', [ProducerPipelineController::class, 'update'])->name('update');
+    });
 
 Route::name('producer.profiles.')
     ->prefix('producer/profiles')

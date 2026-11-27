@@ -18,6 +18,7 @@ class ProducerProfile extends Model
 
     protected $fillable = [
         'status',
+        'status_changed_at',
         'tipo_pessoa',
         'cpf',
         'cnpj',
@@ -31,12 +32,24 @@ class ProducerProfile extends Model
         'activated_at',
     ];
 
+    protected $casts = [
+        'is_active_producer' => 'boolean',
+        'activated_at' => 'datetime',
+        'status_changed_at' => 'datetime',
+    ];
+
     protected $appends = ['producer_code', 'display_name'];
 
     protected $with = ['contacts'];
 
     protected static function booted(): void
     {
+        static::saving(function (ProducerProfile $producerProfile) {
+            if ($producerProfile->isDirty('status')) {
+                $producerProfile->status_changed_at = now();
+            }
+        });
+
         static::deleting(function (ProducerProfile $producerProfile) {
             $producerProfile->newModelQuery()
                 ->where('id', $producerProfile->id)
@@ -70,6 +83,15 @@ class ProducerProfile extends Model
         return isset($this->attributes['cnpj']) && $this->attributes['cnpj']
             ? FormatValues::formatCnpj($this->attributes['cnpj'])
             : null;
+    }
+
+    public function scopeSomenteDoConsultor($query, ?int $consultorId)
+    {
+        if (! $consultorId) {
+            return $query;
+        }
+
+        return $query->where('consultor_user_id', $consultorId);
     }
 
     // ── Relationships ─────────────────────────────────────────────────────
