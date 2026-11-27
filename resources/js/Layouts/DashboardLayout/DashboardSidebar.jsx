@@ -68,7 +68,7 @@ export default function DashboardSidebar({ drawerWidth }) {
                             sx={{
                                 width: 46,
                                 height: 46,
-                                borderRadius: 3,
+                                borderRadius: 1.5,
                                 background:
                                     'var(--cv-gradient-primary)',
                                 display: 'flex',
@@ -112,7 +112,7 @@ export default function DashboardSidebar({ drawerWidth }) {
                 <Box sx={{ p: 2 }}>
                     <Box
                         sx={{
-                            borderRadius: 2,
+                            borderRadius: 1.25,
                             p: 2,
                             background:
                                 'linear-gradient(135deg, rgba(11,122,83,0.24), rgba(14,165,233,0.18))',

@@ -28,7 +28,7 @@ export default function AppSidebarSubItem({ item }) {
                 sx={{
                     minHeight: 34,
                     px: 1.2,
-                    borderRadius: 2,
+                    borderRadius: 1.25,
                     transition: 'all 140ms cubic-bezier(0.4,0,0.2,1)',
                     bgcolor: isActive ? 'var(--cv-sidebar-sub-active-bg)' : 'transparent',
                     borderLeft: isActive

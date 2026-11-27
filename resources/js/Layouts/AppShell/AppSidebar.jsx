@@ -55,14 +55,8 @@ export default function AppSidebar({ expandedWidth, collapsedWidth }) {
                     boxShadow: 'var(--cv-shadow-sidebar)',
                     borderTopLeftRadius: 0,
                     borderBottomLeftRadius: 0,
-                    borderTopRightRadius: {
-                        xs: 10,
-                        lg: 25,
-                    },
-                    borderBottomRightRadius: {
-                        xs: 10,
-                        lg: 25,
-                    },
+                    borderTopRightRadius: 12,
+                    borderBottomRightRadius: 12,
                 },
             }}
             open

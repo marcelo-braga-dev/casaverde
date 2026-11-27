@@ -51,7 +51,7 @@ export default function AppSidebarMenuGroup({ item, collapsed }) {
                 sx={{
                     minHeight: 46,
                     px: collapsed ? 1 : 1.25,
-                    borderRadius: 3,
+                    borderRadius: 1.5,
                     cursor: hasSubItems ? 'pointer' : 'default',
                     color: 'var(--cv-sidebar-fg)',
                     bgcolor: isActiveGroup ? 'var(--cv-sidebar-group-active-bg)' : 'transparent',
@@ -75,7 +75,7 @@ export default function AppSidebarMenuGroup({ item, collapsed }) {
                             width: 36,
                             height: 36,
                             minWidth: 36,
-                            borderRadius: 2.3,
+                            borderRadius: 1.25,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',

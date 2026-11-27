@@ -47,7 +47,7 @@ export default function AppMobileDrawer() {
                         sx={{
                             width: 44,
                             height: 44,
-                            borderRadius: 3,
+                            borderRadius: 1.5,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',

@@ -44,7 +44,7 @@ export default function AppSidebarItem({ item, collapsed }) {
                 sx={{
                     minHeight: 46,
                     px: collapsed ? 1 : 1.35,
-                    borderRadius: 3,
+                    borderRadius: 1.5,
                     position: 'relative',
                     overflow: 'hidden',
                     transition: 'all 180ms ease',
@@ -74,7 +74,7 @@ export default function AppSidebarItem({ item, collapsed }) {
                     sx={{
                         width: 34,
                         height: 34,
-                        borderRadius: 2.4,
+                        borderRadius: 1.25,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
