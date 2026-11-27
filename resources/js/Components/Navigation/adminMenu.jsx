@@ -232,14 +232,14 @@ export const adminMenu = [
         id: 'whatsapp',
         subItems: [
             {
-                id: 'whatsapp-envios',
-                title: 'Central de Envio',
-                link: safeRoute('auth.ferramentas.whatsapp.envios.index'),
-            },
-            {
                 id: 'whatsapp-chat',
                 title: 'Chat WhatsApp',
                 link: safeRoute('auth.ferramentas.whatsapp.chat.index'),
+            },
+            {
+                id: 'whatsapp-envios',
+                title: 'Central de Envio',
+                link: safeRoute('auth.ferramentas.whatsapp.envios.index'),
             },
             {
                 id: 'whatsapp-chatbot',
