@@ -6,7 +6,6 @@ import {
     IconBrandWhatsapp,
     IconBuildingSkyscraper,
     IconExternalLink,
-    IconList,
     IconSolarPanel,
     IconSolarPanel2,
     IconSun,
@@ -20,6 +19,7 @@ import KanbanCard, { ValueHighlight } from '@/Components/Kanban/KanbanCard';
 import KanbanFilters from '@/Components/Kanban/KanbanFilters';
 import KanbanSummary from '@/Components/Kanban/KanbanSummary';
 import { formatCurrency, formatNumber } from '@/Components/Kanban/format';
+import ViewToggle from '@/Components/Kanban/ViewToggle';
 
 const FUNNEL = ['lead', 'prospect', 'proposta_emitida', 'em_integracao'];
 
@@ -43,13 +43,13 @@ export default function ProducerPipelinePage({ stages, producers, filters = {}, 
 
     return (
         <Layout
-            titlePage="Quadro de Produtores"
+            titlePage="Produtores"
             menu="produtores"
-            subMenu="produtores-quadro"
+            subMenu="produtores-profile"
             subtitle="Do primeiro contato à usina gerando para a carteira. Arraste os cartões para mudar o status."
             actions={(
                 <Stack direction="row" gap={1}>
-                    <Button component={Link} href={route('consultor.producer.profiles.index')} variant="outlined" startIcon={<IconList size={18} />}>Lista</Button>
+                    <ViewToggle value="board" boardHref={route('consultor.producer.quadro.index')} listHref={route('consultor.producer.profiles.index')} />
                     <Button component={Link} href={route('consultor.producer.profiles.create')} variant="contained" startIcon={<IconUserPlus size={18} />}>Novo produtor</Button>
                 </Stack>
             )}

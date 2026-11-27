@@ -10,7 +10,6 @@ import {
     IconExternalLink,
     IconFileDollar,
     IconFileInvoice,
-    IconList,
     IconPlugConnected,
     IconReceipt,
 } from '@tabler/icons-react';
@@ -21,6 +20,7 @@ import KanbanFilters from '@/Components/Kanban/KanbanFilters';
 import KanbanSummary from '@/Components/Kanban/KanbanSummary';
 import StatusChip from '@/Components/UI/StatusChip';
 import { MONTH_OPTIONS, formatMoney, formatNumber, yearOptions } from '@/Components/Kanban/format';
+import ViewToggle from '@/Components/Kanban/ViewToggle';
 
 const todayIso = () => {
     const now = new Date();
@@ -139,12 +139,12 @@ export default function BillBoardPage({ stages, bills, filters = {}, concessiona
 
     return (
         <Layout
-            titlePage="Quadro de Faturas"
+            titlePage="Faturas de Concessionárias"
             menu="financeiro"
-            subMenu="financeiro-faturas-quadro"
+            subMenu="financeiro-faturas"
             subtitle="Da fatura importada à cobrança gerada. Arraste para aprovar; pendências se resolvem no próprio popup."
             actions={(
-                <Button component={Link} href={route('admin.relatorios.faturas')} variant="outlined" startIcon={<IconList size={18} />}>Lista</Button>
+                <ViewToggle value="board" boardHref={route('admin.relatorios.faturas.quadro')} listHref={route('admin.relatorios.faturas')} />
             )}
         >
             <Stack gap={2.5}>

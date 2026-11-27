@@ -30,6 +30,7 @@ import {
 import Grid from "@mui/material/Grid2";
 import { IconAlertTriangle, IconCircleCheck, IconEye, IconFileExcel, IconFileTypePdf, IconPlus } from "@tabler/icons-react";
 import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
+import ViewToggle from '@/Components/Kanban/ViewToggle';
 
 function MetricCard({ title, value, money = false }) {
     return (
@@ -120,7 +121,7 @@ export default function Page({
     };
 
     return (
-        <Layout titlePage="Faturas de Concessionárias" menu="financeiro" subMenu="financeiro-faturas">
+        <Layout titlePage="Faturas de Concessionárias" menu="financeiro" subMenu="financeiro-faturas" actions={<ViewToggle value="list" boardHref={route('admin.relatorios.faturas.quadro')} listHref={route('admin.relatorios.faturas')} />}>
             <Head title="Faturas de Concessionárias" />
 
             <Stack spacing={3}>

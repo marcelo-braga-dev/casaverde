@@ -12,6 +12,7 @@ import { IconEye, IconPlus, IconUserBolt } from '@tabler/icons-react';
 
 import { getStatusLabel } from '@/Utils/statusLabels';
 import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
+import ViewToggle from '@/Components/Kanban/ViewToggle';
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
 const STATUS_COLORS = {
@@ -47,6 +48,7 @@ export default function Page({ producers, filters = {} }) {
             menu="produtores"
             subMenu="produtores-profile"
             breadcrumbs={[{ label: 'Produtores' }, { label: 'Cadastros' }]}
+            actions={<ViewToggle value="list" boardHref={route('consultor.producer.quadro.index')} listHref={route('consultor.producer.profiles.index')} />}
         >
             <Head title="Produtores" />
 

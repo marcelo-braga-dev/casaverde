@@ -21,6 +21,7 @@ import {
 } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
+import ViewToggle from '@/Components/Kanban/ViewToggle';
 
 const statusLabels = {
     draft: "Rascunho",
@@ -136,7 +137,7 @@ export default function Page({
     }
 
     return (
-        <Layout titlePage="Cobranças" menu="financeiro" subMenu="financeiro-cobrancas">
+        <Layout titlePage="Cobranças" menu="financeiro" subMenu="financeiro-cobrancas" actions={<ViewToggle value="list" boardHref={route('admin.financeiro.cobrancas.quadro')} listHref={route('admin.financeiro.cobrancas.index')} />}>
             <Head title="Cobranças" />
 
             <Stack spacing={3}>

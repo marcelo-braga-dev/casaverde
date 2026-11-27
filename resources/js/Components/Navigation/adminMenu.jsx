@@ -60,11 +60,6 @@ export const adminMenu = [
         id: 'produtores',
         cor: 'blue',
         subItems: [
-            {
-                id: 'produtores-quadro',
-                title: 'Quadro de Produtores',
-                link: safeRoute('consultor.producer.quadro.index'),
-            },
             // {
             //     id: 'producer-leads-index',
             //     title: 'Produtores',
@@ -78,7 +73,7 @@ export const adminMenu = [
             {
                 id: 'produtores-profile',
                 title: 'Produtores',
-                link: safeRoute('consultor.producer.profiles.index'),
+                link: safeRoute('consultor.producer.quadro.index'),
             },
             {
                 id: 'produtores-propostas',
@@ -120,24 +115,14 @@ export const adminMenu = [
         id: 'financeiro',
         subItems: [
             {
-                id: 'financeiro-faturas-quadro',
-                title: 'Quadro de Faturas',
+                id: 'financeiro-faturas',
+                title: 'Faturas de Concessionárias',
                 link: safeRoute('admin.relatorios.faturas.quadro'),
             },
             {
-                id: 'financeiro-cobrancas-quadro',
-                title: 'Quadro de Cobranças',
-                link: safeRoute('admin.financeiro.cobrancas.quadro'),
-            },
-            {
-                id: 'financeiro-faturas',
-                title: 'Faturas de Concessionárias',
-                link: safeRoute('admin.relatorios.faturas'),
-            },
-            {
                 id: 'financeiro-cobrancas',
-                title: 'Cobranças de Faturas',
-                link: safeRoute('admin.financeiro.cobrancas.index'),
+                title: 'Cobranças',
+                link: safeRoute('admin.financeiro.cobrancas.quadro'),
             },
             {
                 id: 'gestao-cobrancas',

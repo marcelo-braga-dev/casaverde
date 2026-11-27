@@ -70,14 +70,9 @@ export const consultorMenu = [
         id: 'produtores',
         subItems: [
             {
-                id: 'produtores-quadro',
-                title: 'Quadro de Produtores',
-                link: safeRoute('consultor.producer.quadro.index'),
-            },
-            {
                 id: 'produtores-profile',
-                title: 'Produtores Cadastrados',
-                link: safeRoute('consultor.producer.profiles.index'),
+                title: 'Produtores',
+                link: safeRoute('consultor.producer.quadro.index'),
             },
             {
                 id: 'produtores-propostas',
@@ -114,14 +109,9 @@ export const consultorMenu = [
         id: 'financeiro',
         subItems: [
             {
-                id: 'financeiro-cobrancas-quadro',
-                title: 'Quadro de Cobranças',
-                link: safeRoute('admin.financeiro.cobrancas.quadro'),
-            },
-            {
                 id: 'financeiro-cobrancas',
                 title: 'Cobranças',
-                link: safeRoute('admin.financeiro.cobrancas.index'),
+                link: safeRoute('admin.financeiro.cobrancas.quadro'),
             },
         ],
     },

@@ -9,7 +9,6 @@ import {
     IconExternalLink,
     IconFileDollar,
     IconFileInvoice,
-    IconList,
     IconPencil,
     IconReceipt,
     IconWallet,
@@ -20,6 +19,7 @@ import KanbanCard, { CardFooterNote, ValueHighlight } from '@/Components/Kanban/
 import KanbanFilters from '@/Components/Kanban/KanbanFilters';
 import KanbanSummary from '@/Components/Kanban/KanbanSummary';
 import { MONTH_OPTIONS, formatMoney, yearOptions } from '@/Components/Kanban/format';
+import ViewToggle from '@/Components/Kanban/ViewToggle';
 
 const PAYABLE = ['open', 'overdue'];
 
@@ -147,12 +147,12 @@ export default function ChargeBoardPage({ stages, charges, filters = {}, consult
 
     return (
         <Layout
-            titlePage="Quadro de Cobranças"
+            titlePage="Cobranças"
             menu="financeiro"
-            subMenu="financeiro-cobrancas-quadro"
+            subMenu="financeiro-cobrancas"
             subtitle="Do rascunho ao pagamento. Arraste para abrir, registrar pagamento ou cancelar."
             actions={(
-                <Button component={Link} href={route('admin.financeiro.cobrancas.index')} variant="outlined" startIcon={<IconList size={18} />}>Lista</Button>
+                <ViewToggle value="board" boardHref={route('admin.financeiro.cobrancas.quadro')} listHref={route('admin.financeiro.cobrancas.index')} />
             )}
         >
             <Stack gap={2.5}>
