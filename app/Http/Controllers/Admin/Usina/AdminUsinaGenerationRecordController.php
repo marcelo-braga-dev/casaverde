@@ -12,39 +12,55 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Visão "Geração" de Usinas: lançamento mensal de todas as usinas numa tela, por competência.
 class AdminUsinaGenerationRecordController extends Controller
 {
     public function index(Request $request): Response
     {
-        $usinaId = $request->integer('usina_id');
+        // Padrão: mês anterior, que é o que chega na leitura da concessionária.
+        $default = now()->subMonthNoOverflow();
+        $month = $request->integer('month') ?: $default->month;
+        $year = $request->integer('year') ?: $default->year;
+        $previous = now()->setDate($year, $month, 1)->subMonthNoOverflow();
 
         $records = UsinaGenerationRecord::query()
-            ->with(['usina.produtor'])
-            ->when($usinaId, fn ($query) => $query->where('usina_id', $usinaId))
-            ->orderByDesc('reference_year')
-            ->orderByDesc('reference_month')
-            ->paginate(15)
-            ->withQueryString();
+            ->where('reference_year', $year)
+            ->where('reference_month', $month)
+            ->get()
+            ->keyBy('usina_id');
+
+        $previousRecords = UsinaGenerationRecord::query()
+            ->where('reference_year', $previous->year)
+            ->where('reference_month', $previous->month)
+            ->get(['usina_id', 'generated_energy_kwh'])
+            ->keyBy('usina_id');
+
+        $usinas = UsinaSolar::query()
+            ->with(['produtor', 'block:id,nome'])
+            ->when($request->filled('search'), fn ($q) => $q->where('usina_nome', 'like', '%'.$request->string('search').'%'))
+            ->orderBy('usina_nome')
+            ->get()
+            ->map(fn (UsinaSolar $usina) => [
+                'id' => $usina->id,
+                'usina_nome' => $usina->usina_nome,
+                'uc' => $usina->uc,
+                'produtor' => $usina->produtor?->display_name,
+                'block' => $usina->block?->nome,
+                'potencia_usina' => (float) $usina->potencia_usina,
+                'media_geracao' => (float) $usina->media_geracao,
+                'previous_generated' => isset($previousRecords[$usina->id]) ? (float) $previousRecords[$usina->id]->generated_energy_kwh : null,
+                'record' => isset($records[$usina->id]) ? [
+                    'generated_energy_kwh' => (float) $records[$usina->id]->generated_energy_kwh,
+                    'injected_energy_kwh' => (float) $records[$usina->id]->injected_energy_kwh,
+                    'compensated_energy_kwh' => (float) $records[$usina->id]->compensated_energy_kwh,
+                    'available_energy_kwh' => (float) $records[$usina->id]->available_energy_kwh,
+                    'notes' => $records[$usina->id]->notes,
+                ] : null,
+            ]);
 
         return Inertia::render('Admin/Usina/Generation/Index/Page', [
-            'filters' => [
-                'usina_id' => $usinaId,
-            ],
-            'records' => $records,
-            'usinas' => UsinaSolar::query()
-                ->with('produtor')
-                ->orderByDesc('id')
-                ->get(),
-        ]);
-    }
-
-    public function create(): Response
-    {
-        return Inertia::render('Admin/Usina/Generation/Create/Page', [
-            'usinas' => UsinaSolar::query()
-                ->with('produtor')
-                ->orderByDesc('id')
-                ->get(),
+            'filters' => ['month' => $month, 'year' => $year, 'search' => $request->string('search')->toString()],
+            'usinas' => $usinas,
         ]);
     }
 
@@ -52,10 +68,10 @@ class AdminUsinaGenerationRecordController extends Controller
         StoreUsinaGenerationRecordRequest $request,
         UpsertUsinaGenerationRecordService $service
     ): RedirectResponse {
-        $service->handle($request->validated());
+        $record = $service->handle($request->validated());
 
         return redirect()
-            ->route('admin.usinas.generation.index')
-            ->with('success', 'Registro de geração salvo com sucesso.');
+            ->back()
+            ->with('success', "Geração de {$record->usina?->usina_nome} em ".str_pad((string) $record->reference_month, 2, '0', STR_PAD_LEFT)."/{$record->reference_year} salva.");
     }
 }

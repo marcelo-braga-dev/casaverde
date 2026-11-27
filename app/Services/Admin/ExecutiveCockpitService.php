@@ -236,7 +236,7 @@ class ExecutiveCockpitService
                 'severity' => 'error',
                 'title' => 'Alertas críticos abertos',
                 'description' => "Existem {$criticalAlerts} alertas críticos em aberto.",
-                'route' => route('admin.usinas.management'),
+                'route' => route('consultor.producer.usinas.index'),
             ];
         }
 

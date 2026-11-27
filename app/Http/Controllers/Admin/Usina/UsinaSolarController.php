@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Usina;
 
 use App\Enums\Usina\UsinaOnboardingStage;
+use App\Enums\Usina\UsinaOperationalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Usina\StoreUsinaSolarRequest;
 use App\Models\Endereco\Address;
@@ -22,11 +23,16 @@ class UsinaSolarController extends Controller
 {
     public function index(UsinaSolarRepository $repository)
     {
-        $filters = request()->only(['search', 'status', 'concessionaria_id']);
+        $filters = request()->only(['search', 'operational_status', 'usina_block_id', 'concessionaria_id']);
 
         return Inertia::render('Consultor/Producer/Usina/Index/Page', [
             'usinas' => $repository->paginate(20, $filters),
             'filters' => $filters,
+            'summary' => $repository->summary(),
+            'blocks' => UsinaBlock::query()->withCount('usinas')->orderBy('nome')->get(['id', 'nome', 'descricao', 'status']),
+            'concessionarias' => Concessionaria::query()->whereHas('usinas')->orderBy('nome')->get(['id', 'nome']),
+            'operationalStatusOptions' => UsinaOperationalStatus::options(),
+            'onboardingStages' => UsinaOnboardingStage::options(),
         ]);
     }
 
@@ -129,6 +135,17 @@ class UsinaSolarController extends Controller
                     'address',
                     'activeClientLinks.clientProfile',
                 ]),
+                // Histórico de geração na própria ficha (antes só na tela Geração Mensal).
+                'generation' => $usina->generationRecords()
+                    ->orderByDesc('reference_year')
+                    ->orderByDesc('reference_month')
+                    ->limit(12)
+                    ->get(['id', 'reference_year', 'reference_month', 'generated_energy_kwh', 'injected_energy_kwh', 'compensated_energy_kwh', 'available_energy_kwh', 'notes']),
+                'onboardingStage' => $usina->onboarding_stage ? [
+                    'value' => $usina->onboarding_stage->value,
+                    'label' => $usina->onboarding_stage->label(),
+                    'color' => $usina->onboarding_stage->color(),
+                ] : null,
             ]
         );
     }

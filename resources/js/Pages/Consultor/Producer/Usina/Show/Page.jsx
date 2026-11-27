@@ -33,6 +33,7 @@ import {
 import useAuthUser from "@/Hooks/useAuthUser.js";
 import { isAdmin } from "@/Utils/permissions.js";
 import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
+import GenerationSection from "../Partials/GenerationSection";
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
 
@@ -60,15 +61,19 @@ function SectionHeader({ icon, title, gradient = 'var(--cv-gradient-primary)' })
     );
 }
 
+// Mesmo status operacional da lista de usinas (o campo antigo `status` não é mais exibido).
 const STATUS_MAP = {
-    ativo:    { label: 'Ativa',    color: 'success' },
-    inativo:  { label: 'Inativa',  color: 'error' },
-    manutencao: { label: 'Manutenção', color: 'warning' },
+    active: { label: 'Ativa', color: 'success' },
+    inactive: { label: 'Inativa', color: 'error' },
+    maintenance: { label: 'Em manutenção', color: 'warning' },
+    pending_documentation: { label: 'Documentação pendente', color: 'info' },
+    blocked: { label: 'Bloqueada', color: 'error' },
 };
 
-const Page = ({ usina }) => {
+const Page = ({ usina, generation = [], onboardingStage = null }) => {
     const admin = isAdmin(useAuthUser());
-    const st = STATUS_MAP[usina?.status] ?? { label: usina?.status ?? 'Sem status', color: 'default' };
+    const operational = typeof usina?.operational_status === 'object' ? usina?.operational_status?.value : usina?.operational_status;
+    const st = STATUS_MAP[operational] ?? { label: 'Sem status', color: 'default' };
 
     const disponivel = parseFloat(usina?.energia_disponivel_kwh ?? 0);
     const alocado    = parseFloat(usina?.energia_alocada_kwh    ?? 0);
@@ -125,6 +130,16 @@ const Page = ({ usina }) => {
                                     <Stack direction="row" gap={1} alignItems="center" mt={0.8} flexWrap="wrap">
                                         <Chip label={st.label} color={st.color} size="small"
                                             sx={{ fontWeight: 700, bgcolor: 'rgba(255,255,255,0.2)', color: '#fff', border: '1px solid rgba(255,255,255,0.35)' }} />
+                                        {onboardingStage && onboardingStage.value !== 'completed' && (
+                                            <Chip
+                                                label={`Onboarding: ${onboardingStage.label}`}
+                                                size="small"
+                                                component={admin ? Link : 'div'}
+                                                href={admin ? safeRoute('admin.usinas.onboarding.index') : undefined}
+                                                clickable={admin}
+                                                sx={{ fontWeight: 700, bgcolor: 'rgba(255,255,255,0.92)', color: onboardingStage.color }}
+                                            />
+                                        )}
                                         {usina?.uc && (
                                             <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'monospace' }}>
                                                 UC: {usina.uc}
@@ -421,6 +436,8 @@ const Page = ({ usina }) => {
                         )}
                     </CardContent>
                 </Card>
+
+                <GenerationSection usina={usina} generation={generation} canEdit={admin} />
 
             </Stack>
         </Layout>

@@ -93,13 +93,8 @@ export const consultorMenu = [
         subItems: [
             {
                 id: 'usinas-index',
-                title: 'Usinas da Carteira',
+                title: 'Usinas',
                 link: safeRoute('consultor.producer.usinas.index'),
-            },
-            {
-                id: 'usinas-block',
-                title: 'Blocos de Usina',
-                link: safeRoute('consultor.producer.usina-blocks.index'),
             },
         ],
     },

@@ -1,34 +1,18 @@
 <?php
 
-use App\Http\Controllers\Admin\Usina\AdminClientUsinaLinkController;
 use App\Http\Controllers\Admin\Usina\AdminUsinaGenerationRecordController;
-use App\Http\Controllers\Admin\Usina\AdminUsinaManagementController;
 use App\Http\Controllers\Admin\Usina\AdminUsinaOnboardingController;
 use Illuminate\Support\Facades\Route;
 
+// Usinas é um item só no menu (consultor.producer.usinas.index); aqui ficam as visões do admin
+// (Quadro de onboarding e Geração). A antiga Gestão de Energia foi incorporada à lista.
 Route::prefix('usinas')
     ->name('usinas.')
     ->group(function () {
-        Route::get('/gestao', [AdminUsinaManagementController::class, 'index'])
-            ->name('management');
-
-        Route::get('/vinculos', [AdminClientUsinaLinkController::class, 'index'])
-            ->name('links.index');
-
-        Route::get('/vinculos/create', [AdminClientUsinaLinkController::class, 'create'])
-            ->name('links.create');
-
-        Route::post('/vinculos', [AdminClientUsinaLinkController::class, 'store'])
-            ->name('links.store');
-
-        Route::delete('/vinculos/{link}', [AdminClientUsinaLinkController::class, 'destroy'])
-            ->name('links.destroy');
+        Route::redirect('/gestao', '/consultor/producer/usinas')->name('management');
 
         Route::get('/geracao', [AdminUsinaGenerationRecordController::class, 'index'])
             ->name('generation.index');
-
-        Route::get('/geracao/create', [AdminUsinaGenerationRecordController::class, 'create'])
-            ->name('generation.create');
 
         Route::post('/geracao', [AdminUsinaGenerationRecordController::class, 'store'])
             ->name('generation.store');

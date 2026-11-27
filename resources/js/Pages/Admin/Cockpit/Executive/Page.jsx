@@ -74,7 +74,7 @@ export default function ExecutiveCockpitPage() {
                     <Stack direction="row" spacing={1}>
                         <Button
                             component={Link}
-                            href={route('admin.usinas.management')}
+                            href={route('consultor.producer.usinas.index')}
                             variant="outlined"
                         >
                             Gestão de Energia

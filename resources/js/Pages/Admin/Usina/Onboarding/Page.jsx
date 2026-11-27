@@ -19,6 +19,8 @@ import KanbanCard, { ValueHighlight } from '@/Components/Kanban/KanbanCard';
 import KanbanFilters from '@/Components/Kanban/KanbanFilters';
 import KanbanSummary from '@/Components/Kanban/KanbanSummary';
 import { formatNumber } from '@/Components/Kanban/format';
+import ViewToggle from '@/Components/Kanban/ViewToggle';
+import { usinaViews } from '@/Pages/Consultor/Producer/Usina/Partials/usinaViews';
 
 const sumKwp = (usinas) => usinas.reduce((sum, usina) => sum + (Number(usina.potencia_usina) || 0), 0);
 
@@ -43,14 +45,17 @@ export default function AdminUsinaOnboardingPage({ stages, usinas, filters = {},
 
     return (
         <Layout
-            titlePage="Onboarding de Usinas"
+            titlePage="Usinas"
             menu="usinas-solar"
-            subMenu="usinas-onboarding"
+            subMenu="usinas-index"
             subtitle="Do aceite do produtor até a usina pronta para receber clientes no rateio. Arraste os cartões entre as etapas."
             actions={(
-                <Button component={Link} href={route('consultor.producer.usinas.create')} variant="contained" startIcon={<IconPlus size={18} />}>
-                    Nova usina
-                </Button>
+                <Stack direction="row" gap={1} flexWrap="wrap">
+                    <Button component={Link} href={route('consultor.producer.usinas.create')} variant="contained" startIcon={<IconPlus size={18} />}>
+                        Nova usina
+                    </Button>
+                    <ViewToggle value="board" options={usinaViews(true)} />
+                </Stack>
             )}
         >
             <Stack gap={2.5}>
