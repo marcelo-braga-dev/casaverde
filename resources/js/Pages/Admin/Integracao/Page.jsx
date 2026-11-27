@@ -817,9 +817,6 @@ export default function Page({ settings, emails = [], institutionalEmails = [], 
                                                         <TableRow key={email.id} hover>
                                                             <TableCell>
                                                                 <Stack direction="row" alignItems="center" gap={1}>
-                                                                    <Avatar sx={{ width: 30, height: 30, fontSize: 11, bgcolor: status === 'available' ? 'success.main' : status === 'assigned' ? 'warning.main' : 'grey.400' }}>
-                                                                        <IconMail size={14} />
-                                                                    </Avatar>
                                                                     <Box>
                                                                         <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.75rem' }}>
                                                                             {email.email}

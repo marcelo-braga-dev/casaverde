@@ -174,7 +174,6 @@ export default function Page({clients, filters = {}}) {
                                 <InfoCell
                                     title={name || 'Não informado'}
                                     subtitle={`ID #${client.id}`}
-                                    color="primary.main"
                                 />
                             </TableCell>
 

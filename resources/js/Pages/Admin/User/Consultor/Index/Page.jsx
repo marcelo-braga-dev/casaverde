@@ -104,7 +104,7 @@ export default function Page({ consultores = [], filters = {} }) {
                     return (
                         <ClickableTableRow key={c.id} href={safeRoute('admin.user.consultor.show', c.id)}>
                             <TableCell>
-                                <InfoCell title={c.name} subtitle={`#${c.id}`} color="primary.main" />
+                                <InfoCell title={c.name} subtitle={`#${c.id}`} />
                             </TableCell>
                             <TableCell>
                                 <Typography variant="body2" color="text.secondary">{c.email}</Typography>

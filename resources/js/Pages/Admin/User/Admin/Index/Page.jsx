@@ -7,7 +7,7 @@ import FilterSelect from '@/Components/Filters/FilterSelect';
 import FilterTextField from '@/Components/Filters/FilterTextField';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
-    Alert, Avatar, Box, Button, Chip,
+    Alert, Box, Button, Chip,
     Dialog, DialogActions, DialogContent, DialogTitle,
     Divider, Stack, TableCell, TableRow, Typography,
 } from '@mui/material';
@@ -15,7 +15,6 @@ import { IconEdit, IconEye, IconPlus, IconTrash, IconUserCog, IconX } from '@tab
 import { useState } from 'react';
 
 function safeRoute(n, p) { try { return route(n, p); } catch { return '#'; } }
-function initials(name = '') { return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; }
 
 const STATUS_MAP = {
     '1': { label: 'Ativo',     color: 'success' },
@@ -120,9 +119,6 @@ export default function Page({ admins, filters = {} }) {
                             <TableRow key={admin.id} hover>
                                 <TableCell>
                                     <Stack direction="row" alignItems="center" gap={1.5}>
-                                        <Avatar sx={{ width: 34, height: 34, fontSize: 12, fontWeight: 900, background: 'linear-gradient(135deg,#7c3aed,#5b21b6)' }}>
-                                            {initials(admin.name)}
-                                        </Avatar>
                                         <Box>
                                             <Stack direction="row" alignItems="center" gap={0.8}>
                                                 <Typography variant="body2" sx={{ fontWeight: 700 }}>{admin.name}</Typography>

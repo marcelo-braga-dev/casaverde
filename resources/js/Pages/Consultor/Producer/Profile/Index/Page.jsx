@@ -120,7 +120,6 @@ export default function Page({ producers, filters = {} }) {
                                 <InfoCell
                                     title={nome}
                                     subtitle={`P${p.id}`}
-                                    color="primary.main"
                                 />
                             </TableCell>
                             <TableCell>
