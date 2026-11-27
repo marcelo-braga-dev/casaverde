@@ -43,14 +43,9 @@ export const consultorMenu = [
         id: 'clientes',
         subItems: [
             {
-                id: 'cliente-quadro',
-                title: 'Quadro de Clientes',
-                link: safeRoute('consultor.user.cliente-quadro.index'),
-            },
-            {
                 id: 'cliente-index',
-                title: 'Carteira de Clientes',
-                link: safeRoute('consultor.user.cliente.index'),
+                title: 'Clientes',
+                link: safeRoute('consultor.user.cliente-quadro.index'),
             },
             {
                 id: 'propostas-cliente-index',

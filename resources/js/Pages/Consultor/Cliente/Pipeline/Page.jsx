@@ -7,7 +7,6 @@ import {
     IconBuildingSkyscraper,
     IconCurrencyReal,
     IconExternalLink,
-    IconList,
     IconPlugConnected,
     IconSolarPanel,
     IconTrendingUp,
@@ -17,6 +16,7 @@ import {
 } from '@tabler/icons-react';
 import Layout from '@/Layouts/UserLayout/Layout.jsx';
 import KanbanBoard from '@/Components/Kanban/KanbanBoard';
+import ViewToggle from '@/Components/Kanban/ViewToggle';
 import KanbanCard, { ValueHighlight } from '@/Components/Kanban/KanbanCard';
 import KanbanFilters from '@/Components/Kanban/KanbanFilters';
 import KanbanSummary from '@/Components/Kanban/KanbanSummary';
@@ -46,13 +46,13 @@ export default function ClientPipelinePage({ stages, clients, filters = {}, cons
 
     return (
         <Layout
-            titlePage="Quadro de Clientes"
+            titlePage="Clientes"
             menu="clientes"
-            subMenu="cliente-quadro"
+            subMenu="cliente-index"
             subtitle="Acompanhe cada cliente da prospecção até a operação. Arraste os cartões para mudar o status."
             actions={(
                 <Stack direction="row" gap={1}>
-                    <Button component={Link} href={route('consultor.user.cliente.index')} variant="outlined" startIcon={<IconList size={18} />}>Lista</Button>
+                    <ViewToggle value="board" boardHref={route('consultor.user.cliente-quadro.index')} listHref={route('consultor.user.cliente.index')} />
                     <Button component={Link} href={route('consultor.user.cliente.create')} variant="contained" startIcon={<IconUserPlus size={18} />}>Cadastrar cliente</Button>
                 </Stack>
             )}

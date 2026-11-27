@@ -342,7 +342,7 @@ resources/js/
 └── Contexts/
 ```
 
-Menu construído com base em `auth.user.role_name` — segurança real sempre no backend. O quadro (kanban) de cada domínio é sempre o primeiro submenu (Clientes, Produtores, Usinas).
+Menu construído com base em `auth.user.role_name` — segurança real sempre no backend. O quadro (kanban) de cada domínio é sempre o primeiro submenu (Clientes, Produtores, Usinas). Em Clientes o quadro e a lista são uma página só no menu (item `cliente-index` abre o quadro); `Components/Kanban/ViewToggle` alterna Quadro | Lista no cabeçalho, e a rota da lista (`consultor.user.cliente.index`) continua valendo para links e redirecionamentos.
 
 Quadros kanban (Clientes, Produtores, Onboarding de Usinas, Faturas, Cobranças) usam `Components/Kanban/` (`KanbanBoard`, `KanbanCard`, `KanbanColumn`, `KanbanFilters`, `KanbanSummary`, `KanbanMoveDialog`): arrastar e soltar, menu ⋮ com "Mover para", colunas recolhíveis e atualização otimista. `canMove` limita as transições (colunas inválidas ficam apagadas) e `confirmMove` abre um popup que pede o que a mudança exigir (vencimento, motivo, valor) em vez de mandar para a página; `moveRequest` aponta cada transição para o endpoint/service já existente (pode encadear requisições). Novo quadro deve reutilizá-los.
 - Quadro de Faturas (`admin.relatorios.faturas.quadro`, só admin, `BillBoardService`): colunas pelo fluxo — com pendências → prontas → aprovadas sem cobrança → cobrança gerada. Aprovar usa `ApproveConcessionaireBillService`; divergências são resolvidas no popup; "gerar cobrança" usa `generate-from-bill` com `stay=1` (volta para o quadro).

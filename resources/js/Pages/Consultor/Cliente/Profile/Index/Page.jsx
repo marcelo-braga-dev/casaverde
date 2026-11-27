@@ -23,6 +23,7 @@ import {
 } from '@tabler/icons-react';
 import Layout from "@/Layouts/UserLayout/Layout.jsx";
 import ClickableTableRow from '@/Components/DataDisplay/ClickableTableRow';
+import ViewToggle from '@/Components/Kanban/ViewToggle';
 
 const getClientName = (client) => {
     if (client?.tipo_pessoa === 'pf') {
@@ -79,8 +80,13 @@ export default function Page({clients, filters = {}}) {
 
     return (
 
-        <Layout titlePage="Clientes Cadastrados" menu="clientes" subMenu="cliente-index" backPage>
-            <Head title="Clientes Cadastrados"/>
+        <Layout
+            titlePage="Clientes"
+            menu="clientes"
+            subMenu="cliente-index"
+            actions={<ViewToggle value="list" boardHref={route('consultor.user.cliente-quadro.index')} listHref={route('consultor.user.cliente.index')} />}
+        >
+            <Head title="Clientes"/>
 
             <DataTableCard
                 title="Carteira de clientes"

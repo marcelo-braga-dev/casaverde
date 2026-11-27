@@ -33,14 +33,9 @@ export const adminMenu = [
         cor: 'orange',
         subItems: [
             {
-                id: 'cliente-quadro',
-                title: 'Quadro de Clientes',
-                link: safeRoute('consultor.user.cliente-quadro.index'),
-            },
-            {
                 id: 'cliente-index',
                 title: 'Clientes',
-                link: safeRoute('consultor.user.cliente.index'),
+                link: safeRoute('consultor.user.cliente-quadro.index'),
             },
             {
                 id: 'propostas-cliente-index',
