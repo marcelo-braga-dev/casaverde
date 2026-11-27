@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Button, Stack, Typography } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import {
     IconAlertTriangle,
     IconBolt,
@@ -25,7 +25,7 @@ const FUNNEL = ['lead', 'prospect', 'proposta_emitida', 'em_integracao'];
 
 const sumKwp = (producers) => producers.reduce((sum, producer) => sum + (Number(producer.potencia_kwp) || 0), 0);
 
-export default function ProducerPipelinePage({ stages, producers, filters = {}, consultores = [], stalledAfterDays, closedVisibleDays }) {
+export default function ProducerPipelinePage({ stages, producers, filters = {}, consultores = [], stalledAfterDays }) {
     const showConsultor = consultores.length > 0;
     const funnel = producers.filter((producer) => FUNNEL.includes(producer.status));
     const active = producers.filter((producer) => producer.status === 'ativo');
@@ -108,10 +108,6 @@ export default function ProducerPipelinePage({ stages, producers, filters = {}, 
                         />
                     )}
                 />
-
-                <Typography variant="caption" color="text.secondary">
-                    Só o status Ativo conta como produtor ativo. Sem usina cadastrada, potência e geração vêm da última proposta. Inativos e cancelados ficam no quadro por {closedVisibleDays} dias.
-                </Typography>
             </Stack>
         </Layout>
     );

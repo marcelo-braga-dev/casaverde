@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { Autocomplete, Button, Stack, TextField, Typography } from '@mui/material';
+import { Autocomplete, Button, Stack, TextField } from '@mui/material';
 import {
     IconAlertTriangle,
     IconBolt,
@@ -120,10 +120,6 @@ export default function AdminUsinaOnboardingPage({ stages, usinas, filters = {},
                         />
                     )}
                 />
-
-                <Typography variant="caption" color="text.secondary">
-                    Usinas novas entram na primeira etapa automaticamente. Concluídas ficam visíveis por {completedVisibleDays} dias.
-                </Typography>
             </Stack>
         </Layout>
     );
