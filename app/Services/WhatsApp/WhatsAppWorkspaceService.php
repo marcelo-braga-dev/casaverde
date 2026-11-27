@@ -47,6 +47,8 @@ class WhatsAppWorkspaceService
             'contacts' => $this->contacts($consultorId),
             'templates' => WhatsAppMessageTemplate::query()
                 ->where('is_active', true)
+                // Escrito pelo cliente para o consultor: não serve para quem envia daqui.
+                ->where('key', '!=', 'falar_consultor')
                 ->orderBy('category')
                 ->orderBy('name')
                 ->get(['key', 'name', 'category', 'message', 'available_variables']),

@@ -51,6 +51,26 @@ const VARIABLE_LABELS = {
     lista_documentos: 'Documentos pendentes',
 };
 
+// Modelos mostrados como atalho para cada situação, na ordem de relevância.
+const SUGGESTED = {
+    overdue: ['fatura_vencida', 'enviar_boleto', 'contato_geral'],
+    due_soon: ['lembrete_vencimento', 'enviar_boleto', 'contato_geral'],
+    paid: ['pagamento_confirmado', 'pesquisa_satisfacao', 'indicacao'],
+    proposal: ['proposta_enviada', 'acompanhamento_proposta', 'solicitar_conta_luz'],
+    cliente: ['contato_geral', 'solicitar_conta_luz', 'acompanhamento_proposta', 'documentos_pendentes', 'boas_vindas', 'pesquisa_satisfacao', 'indicacao'],
+    produtor: ['contato_produtor', 'produtor_proposta', 'documentos_pendentes'],
+};
+
+// Modelo que já abre preenchido para um contato avulso, conforme o momento dele no funil.
+function defaultTemplateFor(contact) {
+    if (contact.type === 'produtor') {
+        return ['lead', 'prospect'].includes(contact.status) ? 'produtor_proposta' : 'contato_produtor';
+    }
+    if (contact.status === 'prospect') return 'solicitar_conta_luz';
+    if (['proposta_emitida', 'contrato_emitido'].includes(contact.status)) return 'acompanhamento_proposta';
+    return 'contato_geral';
+}
+
 const todayKey = () => `wa-sent-${new Date().toISOString().slice(0, 10)}`;
 
 function readSent() {
@@ -132,7 +152,7 @@ const contactItem = (contact, sender) => ({
     contact,
     title: contact.name,
     detail: contact.type === 'produtor' ? 'Produtor' : 'Cliente',
-    template_key: '',
+    template_key: defaultTemplateFor(contact),
     variables: { cliente_nome: contact.first_name, nome: contact.first_name, consultor_nome: contact.consultor_nome ?? sender.name },
     href: contact.href,
 });
@@ -156,6 +176,13 @@ export default function SendCenter({ queue, groups, contacts, templates, sender,
     const [sent, setSent] = useState(readSent);
 
     const template = templates.find((item) => item.key === templateKey);
+    const suggestions = selected
+        ? (SUGGESTED[selected.group === 'contacts' ? selected.contact?.type : selected.group] ?? [])
+            .map((key) => templates.find((item) => item.key === key))
+            .filter(Boolean)
+        : [];
+
+    const applyTemplate = (key) => { setTemplateKey(key); setCustom(false); };
 
     const items = useMemo(() => {
         const term = search.trim().toLowerCase();
@@ -297,10 +324,34 @@ export default function SendCenter({ queue, groups, contacts, templates, sender,
                                     </Stack>
                                 </Stack>
 
+                                {suggestions.length > 0 && (
+                                    <Box>
+                                        <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                                            Modelos sugeridos
+                                        </Typography>
+                                        <Stack direction="row" gap={0.75} flexWrap="wrap" sx={{ mt: 0.75 }}>
+                                            {suggestions.map((item) => {
+                                                const active = item.key === templateKey && !custom;
+                                                return (
+                                                    <Chip
+                                                        key={item.key}
+                                                        label={item.name}
+                                                        onClick={() => applyTemplate(item.key)}
+                                                        icon={active ? <IconCheck size={15} /> : undefined}
+                                                        color={active ? 'success' : 'default'}
+                                                        variant={active ? 'filled' : 'outlined'}
+                                                        sx={{ fontWeight: 700 }}
+                                                    />
+                                                );
+                                            })}
+                                        </Stack>
+                                    </Box>
+                                )}
+
                                 <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
                                     <TextField size="small" label="Telefone (com DDD)" value={phone} onChange={(event) => setPhone(event.target.value)} helperText={digits ? `Envia para +${digits}` : 'Sem número: o WhatsApp pede para escolher o contato'} />
-                                    <TextField select size="small" label="Modelo de mensagem" value={templateKey} onChange={(event) => { setTemplateKey(event.target.value); setCustom(false); }}>
-                                        <MenuItem value="">Mensagem livre</MenuItem>
+                                    <TextField select size="small" label="Todos os modelos" value={templateKey} onChange={(event) => applyTemplate(event.target.value)}>
+                                        <MenuItem value="">Mensagem livre (em branco)</MenuItem>
                                         {templates.map((item) => <MenuItem key={item.key} value={item.key}>{item.category} · {item.name}</MenuItem>)}
                                     </TextField>
                                 </Box>
