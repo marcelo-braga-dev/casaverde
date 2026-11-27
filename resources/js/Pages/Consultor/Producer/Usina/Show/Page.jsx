@@ -135,7 +135,7 @@ const Page = ({ usina, generation = [], onboardingStage = null }) => {
                                                 label={`Onboarding: ${onboardingStage.label}`}
                                                 size="small"
                                                 component={admin ? Link : 'div'}
-                                                href={admin ? safeRoute('admin.usinas.onboarding.index') : undefined}
+                                                href={admin ? safeRoute('consultor.producer.usinas.index') : undefined}
                                                 clickable={admin}
                                                 sx={{ fontWeight: 700, bgcolor: 'rgba(255,255,255,0.92)', color: onboardingStage.color }}
                                             />

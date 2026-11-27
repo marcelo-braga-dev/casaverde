@@ -36,6 +36,7 @@ class UsinaSolar extends Model
         'operational_status',
         'onboarding_stage',
         'onboarding_stage_changed_at',
+        'status_changed_at',
         'operation_started_at',
         'energia_disponivel_kwh',
         'energia_alocada_kwh',
@@ -54,12 +55,24 @@ class UsinaSolar extends Model
         'operational_status' => UsinaOperationalStatus::class,
         'onboarding_stage' => UsinaOnboardingStage::class,
         'onboarding_stage_changed_at' => 'datetime',
+        'status_changed_at' => 'datetime',
     ];
 
     protected $appends = [
         'utilization_percentage',
         'remaining_energy_kwh',
     ];
+
+    protected static function booted(): void
+    {
+        // Qualquer mudança de etapa (implantação ou situação operacional) reinicia a contagem de
+        // dias no quadro de usinas.
+        static::saving(function (UsinaSolar $usina) {
+            if (($usina->isDirty('onboarding_stage') || $usina->isDirty('operational_status')) && ! $usina->isDirty('status_changed_at')) {
+                $usina->status_changed_at = now();
+            }
+        });
+    }
 
     public function produtor()
     {

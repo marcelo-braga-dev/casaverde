@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Usina;
 
 use App\Enums\Usina\UsinaOnboardingStage;
-use App\Enums\Usina\UsinaOperationalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Usina\StoreUsinaSolarRequest;
 use App\Models\Endereco\Address;
@@ -12,7 +11,7 @@ use App\Models\Users\User;
 use App\Models\Usina\Concessionaria;
 use App\Models\Usina\UsinaBlock;
 use App\Models\Usina\UsinaSolar;
-use App\Repositories\Usina\UsinaSolarRepository;
+use App\Services\Board\UsinaBoardService;
 use App\src\Roles\RoleUser;
 use App\src\Usina\UsinaStatus;
 use Illuminate\Support\Facades\DB;
@@ -21,18 +20,27 @@ use Inertia\Inertia;
 
 class UsinaSolarController extends Controller
 {
-    public function index(UsinaSolarRepository $repository)
+    // Quadro único de usinas: implantação (onboarding) e situação operacional numa régua só.
+    public function index(UsinaBoardService $board)
     {
-        $filters = request()->only(['search', 'operational_status', 'usina_block_id', 'concessionaria_id']);
+        $filters = request()->only(['search', 'usina_block_id', 'concessionaria_id', 'consultor_id']);
+        $isAdmin = auth()->user()?->role_id === RoleUser::$ADMIN;
 
-        return Inertia::render('Consultor/Producer/Usina/Index/Page', [
-            'usinas' => $repository->paginate(20, $filters),
+        if (! $isAdmin) {
+            unset($filters['consultor_id']);
+        }
+
+        return Inertia::render('Consultor/Producer/Usina/Board/Page', [
+            'stages' => UsinaBoardService::stages(),
+            'usinas' => $board->cards($filters),
             'filters' => $filters,
-            'summary' => $repository->summary(),
             'blocks' => UsinaBlock::query()->withCount('usinas')->orderBy('nome')->get(['id', 'nome', 'descricao', 'status']),
             'concessionarias' => Concessionaria::query()->whereHas('usinas')->orderBy('nome')->get(['id', 'nome']),
-            'operationalStatusOptions' => UsinaOperationalStatus::options(),
-            'onboardingStages' => UsinaOnboardingStage::options(),
+            'consultores' => $isAdmin
+                ? User::query()->where('role_id', RoleUser::$CONSULTOR)->orderBy('name')->get(['id', 'name'])
+                : [],
+            'canMove' => $isAdmin,
+            'generationReference' => UsinaBoardService::generationReference(),
         ]);
     }
 
