@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Button, Stack, Typography } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import {
     IconAlertTriangle,
     IconBolt,
@@ -27,7 +27,7 @@ const ACTIVE = ['contrato_assinado', 'cliente_ativo'];
 
 const sumValor = (clients) => clients.reduce((sum, client) => sum + (Number(client.valor_medio) || 0), 0);
 
-export default function ClientPipelinePage({ stages, clients, filters = {}, consultores = [], stalledAfterDays, closedVisibleDays }) {
+export default function ClientPipelinePage({ stages, clients, filters = {}, consultores = [], stalledAfterDays }) {
     const showConsultor = consultores.length > 0;
     const funnel = clients.filter((client) => FUNNEL.includes(client.status));
     const won = clients.filter((client) => ACTIVE.includes(client.status));
@@ -114,10 +114,6 @@ export default function ClientPipelinePage({ stages, clients, filters = {}, cons
                     )}
                 />
 
-                <Typography variant="caption" color="text.secondary">
-                    Contrato assinado e Cliente ativo contam como clientes ativos. Inativos e cancelados ficam no quadro por {closedVisibleDays} dias.
-                    {' '}No celular, toque e segure o cartão para arrastar, ou use o menu ⋮ para mover.
-                </Typography>
             </Stack>
         </Layout>
     );
