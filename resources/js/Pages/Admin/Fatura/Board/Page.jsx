@@ -104,7 +104,7 @@ function Blockers({ bill }) {
     );
 }
 
-export default function BillBoardPage({ stages, bills, filters = {}, concessionarias = [], stalledAfterDays, approvedVisibleDays }) {
+export default function BillBoardPage({ stages, bills, filters = {}, concessionarias = [] }) {
     const pending = bills.filter((bill) => ['blocked', 'ready'].includes(bill.stage));
     const ready = bills.filter((bill) => bill.stage === 'ready');
     const blocked = bills.filter((bill) => bill.stage === 'blocked');
@@ -220,9 +220,6 @@ export default function BillBoardPage({ stages, bills, filters = {}, concessiona
                     )}
                 />
 
-                <Typography variant="caption" color="text.secondary">
-                    Faturas pendentes aparecem sempre; aprovadas com cobrança, por {approvedVisibleDays} dias (ou filtre pela competência). Parada há mais de {stalledAfterDays} dias fica em destaque.
-                </Typography>
             </Stack>
         </Layout>
     );
