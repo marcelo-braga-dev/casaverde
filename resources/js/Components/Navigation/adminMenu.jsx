@@ -238,7 +238,7 @@ export const adminMenu = [
             },
             {
                 id: 'whatsapp-chat',
-                title: 'Central do WhatsApp',
+                title: 'Chat WhatsApp',
                 link: safeRoute('auth.ferramentas.whatsapp.chat.index'),
             },
             {

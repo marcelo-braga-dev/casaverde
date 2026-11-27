@@ -319,7 +319,7 @@ Pool de contas IMAP gerenciado via `ImportEmailAccount`. Cada cliente pode ter u
 ## Integração WhatsApp
 
 `WhatsAppLinkService` (`app/Services/WhatsApp/`) gera links `wa.me` com templates configuráveis.  
-Central do WhatsApp (`auth.ferramentas.whatsapp.chat`, `WhatsAppWorkspaceService`): fila do dia pela carteira (cobranças vencidas, vencendo em 5 dias, pagamentos confirmados, propostas recentes) com modelo e variáveis já preenchidos, prévia e envio por `wa.me`/WhatsApp Web; aba "Prévia da integração" é uma simulação com conversas fictícias (dados em `Chat/Partials/simulatorData.js`), aberta primeiro em `DEMO_MODE`. Respostas Rápidas (`auth.ferramentas.whatsapp.chatbot`): biblioteca estática de respostas (`Chatbot/quickReplies.js`) com atalhos para o app WhatsApp Business.  
+Chat WhatsApp (`auth.ferramentas.whatsapp.chat`, `WhatsAppWorkspaceService`): fila do dia pela carteira (cobranças vencidas, vencendo em 5 dias, pagamentos confirmados, propostas recentes) com modelo e variáveis já preenchidos, prévia e envio por `wa.me`/WhatsApp Web; aba "Prévia da integração" é uma simulação com conversas fictícias (dados em `Chat/Partials/simulatorData.js`), aberta primeiro em `DEMO_MODE`. Respostas Rápidas (`auth.ferramentas.whatsapp.chatbot`): biblioteca estática de respostas (`Chatbot/quickReplies.js`) com atalhos para o app WhatsApp Business.  
 Templates com placeholders `{{variavel}}` armazenados em `WhatsAppMessageTemplate`.
 
 ---

@@ -19,7 +19,7 @@ export default function WhatsAppChatPage(props) {
 
     return (
         <Layout
-            titlePage="WhatsApp"
+            titlePage="Chat WhatsApp"
             menu="whatsapp"
             subMenu="whatsapp-chat"
             subtitle="Envie cobranças, lembretes e propostas pelo WhatsApp e veja como fica o atendimento com a integração completa."
