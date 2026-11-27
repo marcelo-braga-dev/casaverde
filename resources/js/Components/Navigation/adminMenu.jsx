@@ -98,6 +98,11 @@ export const adminMenu = [
                 title: 'Usinas',
                 link: safeRoute('consultor.producer.usinas.index'),
             },
+            {
+                id: 'usinas-grupos',
+                title: 'Grupos de Usinas',
+                link: safeRoute('consultor.producer.usina-blocks.index'),
+            },
         ],
     },
     {

@@ -164,11 +164,25 @@ describe('Quadro único de usinas (implantação + operação + geração)', fun
             ->assertRedirect(route('consultor.producer.usinas.index', ['usina_block_id' => $block->id]));
     });
 
-    it('creates a group from the board dialog and stays on the board', function () {
+    it('lists the groups with their usinas and creates a new one on the same page', function () {
+        $block = UsinaBlock::query()->create(['nome' => 'Grupo Norte', 'status' => 'ativo']);
+        UsinaSolar::factory()->create(['usina_block_id' => $block->id, 'potencia_usina' => 75]);
+        UsinaSolar::factory()->create(['usina_block_id' => null]);
+
         $this->actingAs($this->admin)
-            ->from(route('consultor.producer.usinas.index'))
+            ->get(route('consultor.producer.usina-blocks.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Consultor/Producer/Usina/Groups/Page')
+                ->where('blocks.0.usinas_count', 1)
+                ->where('blocks.0.potencia', 75)
+                ->where('ungrouped', 1)
+                ->where('canManage', true));
+
+        $this->actingAs($this->admin)
+            ->from(route('consultor.producer.usina-blocks.index'))
             ->post(route('consultor.producer.usina-blocks.store'), ['nome' => 'Grupo Sul', 'status' => 'ativo'])
-            ->assertRedirect(route('consultor.producer.usinas.index'));
+            ->assertRedirect(route('consultor.producer.usina-blocks.index'));
 
         expect(UsinaBlock::query()->where('nome', 'Grupo Sul')->exists())->toBeTrue();
     });

@@ -24,7 +24,6 @@ import KanbanCard, { CardFooterNote } from '@/Components/Kanban/KanbanCard';
 import KanbanFilters from '@/Components/Kanban/KanbanFilters';
 import KanbanSummary from '@/Components/Kanban/KanbanSummary';
 import { daysLabel, formatNumber } from '@/Components/Kanban/format';
-import GroupsDialog from '../Partials/GroupsDialog';
 import GenerationDialog from '../Partials/GenerationDialog';
 
 const OPERATING = ['active', 'maintenance', 'blocked', 'inactive'];
@@ -47,7 +46,6 @@ function Occupancy({ usina }) {
 }
 
 export default function UsinaBoardPage({ stages, usinas, filters = {}, blocks = [], concessionarias = [], consultores = [], canMove, generationReference }) {
-    const [groupsOpen, setGroupsOpen] = useState(false);
     const [generationFor, setGenerationFor] = useState(null);
     const [quick, setQuick] = useState('all');
     const isAdmin = canMove;
@@ -103,7 +101,6 @@ export default function UsinaBoardPage({ stages, usinas, filters = {}, blocks = 
             subtitle="Cada usina da implantação à operação, numa régua só. Clique no cartão para abrir a ficha; arraste para mudar a etapa."
             actions={(
                 <Stack direction="row" gap={1} flexWrap="wrap">
-                    {isAdmin && <Button variant="outlined" startIcon={<IconCategory size={18} />} onClick={() => setGroupsOpen(true)}>Grupos</Button>}
                     <Button variant="contained" component={Link} href={route('consultor.producer.usinas.create')} startIcon={<IconPlus size={18} />}>Nova usina</Button>
                 </Stack>
             )}
@@ -199,15 +196,7 @@ export default function UsinaBoardPage({ stages, usinas, filters = {}, blocks = 
             </Stack>
 
             {isAdmin && (
-                <>
-                    <GroupsDialog
-                        open={groupsOpen}
-                        onClose={() => setGroupsOpen(false)}
-                        blocks={blocks}
-                        onFilter={(id) => { setGroupsOpen(false); router.get(route('consultor.producer.usinas.index'), { usina_block_id: id }); }}
-                    />
-                    <GenerationDialog usina={generationFor} month={generationReference.month} year={generationReference.year} onClose={() => setGenerationFor(null)} />
-                </>
+                <GenerationDialog usina={generationFor} month={generationReference.month} year={generationReference.year} onClose={() => setGenerationFor(null)} />
             )}
         </Layout>
     );
