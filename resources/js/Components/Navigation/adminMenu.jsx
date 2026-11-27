@@ -38,6 +38,11 @@ export const adminMenu = [
                 link: safeRoute('consultor.user.cliente.index'),
             },
             {
+                id: 'cliente-quadro',
+                title: 'Quadro de Clientes',
+                link: safeRoute('consultor.user.cliente-quadro.index'),
+            },
+            {
                 id: 'propostas-cliente-index',
                 title: 'Propostas',
                 link: safeRoute('consultor.propostas.cliente.index'),

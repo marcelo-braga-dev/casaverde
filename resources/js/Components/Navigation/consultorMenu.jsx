@@ -47,6 +47,11 @@ export const consultorMenu = [
                 link: safeRoute('consultor.user.cliente.index'),
             },
             {
+                id: 'cliente-quadro',
+                title: 'Quadro de Clientes',
+                link: safeRoute('consultor.user.cliente-quadro.index'),
+            },
+            {
                 id: 'propostas-cliente-index',
                 title: 'Propostas de Cliente',
                 link: safeRoute('consultor.propostas.cliente.index'),

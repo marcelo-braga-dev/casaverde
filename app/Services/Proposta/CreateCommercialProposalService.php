@@ -7,7 +7,7 @@ use App\Models\Endereco\Address;
 use App\Models\Proposta\CommercialProposal;
 use App\Services\Cliente\StoreDiscountRuleService;
 use App\Services\Config\SystemSettingService;
-use App\src\Cliente\ClientStatus;
+use App\Enums\Cliente\ClientProfileStatus;
 use App\src\Proposta\ProposalStatus;
 use Illuminate\Support\Facades\DB;
 
@@ -93,7 +93,10 @@ class CreateCommercialProposalService
                 'notes' => $data['notes'] ?? null,
             ]);
 
-            $client->update(['status' => ClientStatus::PROPOSTA_EMITIDA]);
+            // Nova proposta para quem já avançou no funil (contrato, cliente ativo) não o faz regredir.
+            if (in_array($client->status, [null, ClientProfileStatus::Prospect->value], true)) {
+                $client->update(['status' => ClientProfileStatus::ProposalIssued->value]);
+            }
 
             return [
                 'proposal' => $proposal,

@@ -122,9 +122,13 @@ export default function Page({clients, filters = {}}) {
                             value={data.status}
                             onChange={(value) => setData('status', value)}
                             options={[
-                                {value: 'active', label: 'Ativo'},
-                                {value: 'inactive', label: 'Inativo'},
-                                {value: 'contrato_assinado', label: 'Contrato Fechado'},
+                                {value: 'prospect', label: 'Prospecção'},
+                                {value: 'proposta_emitida', label: 'Proposta emitida'},
+                                {value: 'contrato_emitido', label: 'Contrato emitido'},
+                                {value: 'contrato_assinado', label: 'Contrato assinado'},
+                                {value: 'cliente_ativo', label: 'Cliente ativo'},
+                                {value: 'inativo', label: 'Inativo'},
+                                {value: 'cancelado', label: 'Cancelado'},
                             ]}
                         />
                     </FilterBar>

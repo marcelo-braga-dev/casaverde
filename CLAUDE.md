@@ -124,6 +124,7 @@ Redirecionamento pós-login (`app/Http/Middleware/RedirectUserByRole.php`):
 - `ClientProfile` armazena CPF/CNPJ diretamente (não via `UserData`).
 - Ao excluir `ClientProfile` (soft delete), CPF e CNPJ são zerados no evento `deleting` — permite recadastro futuro com o mesmo documento.
 - Ativação via convite por email (`ClientActivationInviteMail`).
+- Status (`ClientProfileStatus`): `prospect → proposta_emitida → contrato_emitido → contrato_assinado → cliente_ativo`, mais `inativo`/`cancelado`. `status_changed_at` é gravado no `saving` do model. `is_active_client` acompanha o status (true só em `contrato_assinado`/`cliente_ativo`) quando movido pelo Quadro de Clientes (`consultor.user.cliente-quadro.*`, admin + consultor com escopo de carteira, `MoveClientProfileStatusService`). Nova proposta só move de `prospect` para `proposta_emitida` — nunca faz o cliente regredir.
 
 ### Consultor
 - Vê apenas clientes/produtores da própria carteira (scoping obrigatório nas queries).
@@ -178,7 +179,7 @@ Models com SoftDeletes: `User`, `ClientProfile`, `ProducerProfile`, `UsinaSolar`
 ```
 app/Enums/
 ├── Alert/     OperationalAlertSeverity, OperationalAlertStatus
-├── Cliente/   ClientUsinaLinkStatus, ContractStatus
+├── Cliente/   ClientProfileStatus, ClientUsinaLinkStatus, ContractStatus
 ├── Cobranca/  CustomerChargeStatus
 ├── Fatura/    BillParserStatus, BillReviewStatus
 ├── Pagamento/ PaymentSlipStatus

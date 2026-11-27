@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\Cliente\ClientContactController;
 use App\Http\Controllers\Admin\Cliente\ClientContractDataController;
 use App\Http\Controllers\Admin\Cliente\ClientDiscountHistoryController;
 use App\Http\Controllers\Admin\Cliente\ClientDiscountRuleController;
+use App\Http\Controllers\Admin\Cliente\ClientPipelineController;
 use App\Http\Controllers\Admin\Cliente\ClienteIdentidadeController;
 use App\Http\Controllers\Admin\Cliente\ClientUsinaHistoryController;
 use App\Http\Controllers\Admin\Cliente\ClientUsinaLinkController;
@@ -17,6 +18,12 @@ use Illuminate\Support\Facades\Route;
 Route::name('user.')
     ->prefix('user')
     ->group(function () {
+
+        Route::get('clientes-quadro', [ClientPipelineController::class, 'index'])
+            ->name('cliente-quadro.index');
+
+        Route::patch('clientes-quadro/{clientProfile}', [ClientPipelineController::class, 'update'])
+            ->name('cliente-quadro.update');
 
         Route::resource('cliente', ClienteController::class);
 

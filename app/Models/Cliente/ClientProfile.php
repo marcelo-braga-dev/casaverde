@@ -30,6 +30,7 @@ class ClientProfile extends Model
         'consultor_user_id',
         'platform_user_id',
         'status',
+        'status_changed_at',
         'is_active_client',
         'activated_at',
     ];
@@ -37,6 +38,7 @@ class ClientProfile extends Model
     protected $casts = [
         'is_active_client' => 'boolean',
         'activated_at' => 'datetime',
+        'status_changed_at' => 'datetime',
     ];
 
     protected $appends = [
@@ -48,6 +50,12 @@ class ClientProfile extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (ClientProfile $clientProfile) {
+            if ($clientProfile->isDirty('status')) {
+                $clientProfile->status_changed_at = now();
+            }
+        });
+
         static::creating(function (ClientProfile $clientProfile) {
             if (! $clientProfile->client_code) {
                 $clientProfile->client_code = static::generateClientCode();

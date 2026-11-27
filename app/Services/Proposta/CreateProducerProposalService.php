@@ -7,7 +7,6 @@ use App\Models\Produtor\ProducerProfile;
 use App\Models\Proposta\ProducerProposal;
 use App\Services\Config\SystemSettingService;
 use App\Services\Produtor\StoreProducerFeeRuleService;
-use App\src\Cliente\ClientStatus;
 use App\src\Proposta\ProposalStatus;
 use Illuminate\Support\Facades\DB;
 
@@ -93,7 +92,7 @@ class CreateProducerProposalService
                 'notes' => $data['notes'] ?? null,
             ]);
 
-            $client->update(['status' => ClientStatus::PROPOSTA_EMITIDA]);
+            $client->update(['status' => 'proposta_emitida']);
 
             return [
                 'proposal' => $proposal,

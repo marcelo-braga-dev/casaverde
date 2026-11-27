@@ -7,7 +7,7 @@ use App\Models\Endereco\Address;
 use App\Models\Proposta\CommercialProposal;
 use App\Models\Users\User;
 use App\Models\Users\UserData;
-use App\src\Cliente\ClientStatus;
+use App\Enums\Cliente\ClientProfileStatus;
 use App\src\Roles\RoleUser;
 use App\src\User\StatusUser;
 use Illuminate\Support\Facades\DB;
@@ -89,11 +89,11 @@ class IssueClientContractService
                 ]
             );
 
-            $clientProfile->update(['status' => ClientStatus::CONTRATO_EMITIDO]);
+            $clientProfile->update(['status' => ClientProfileStatus::ContractIssued->value]);
 
             if (in_array($contract->status, ['signed', 'active'], true)) {
                 $clientProfile->update([
-                    'status' => 'contrato_emitido',
+                    'status' => ClientProfileStatus::ContractSigned->value,
                     'is_active_client' => true,
                     'activated_at' => now(),
                 ]);

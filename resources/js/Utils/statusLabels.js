@@ -107,6 +107,18 @@ const STATUS_MAP = {
         bgColor: '#DFF3D8',
         borderColor: '#BFE8B6',
     },
+    cliente_ativo: {
+        label: 'Cliente Ativo',
+        color: '#1F5F10',
+        bgColor: '#DFF3D8',
+        borderColor: '#BFE8B6',
+    },
+    cancelado: {
+        label: 'Cancelado',
+        color: '#8E1D1D',
+        bgColor: '#FDE2E2',
+        borderColor: '#F8B4B4',
+    },
     inativo: {
         label: 'Inativo',
         color: '#475569',
