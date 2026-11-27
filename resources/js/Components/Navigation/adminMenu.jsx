@@ -227,7 +227,7 @@ export const adminMenu = [
     },
 
     {
-        title: 'Whatsapp',
+        title: 'WhatsApp',
         icon: <IconBrandWhatsapp />,
         id: 'whatsapp',
         subItems: [
@@ -238,12 +238,12 @@ export const adminMenu = [
             },
             {
                 id: 'whatsapp-chat',
-                title: 'Whatsapp App',
+                title: 'Central do WhatsApp',
                 link: safeRoute('auth.ferramentas.whatsapp.chat.index'),
             },
             {
                 id: 'whatsapp-chatbot',
-                title: 'Respostas Automáticas',
+                title: 'Respostas Rápidas',
                 link: safeRoute('auth.ferramentas.whatsapp.chatbot.index'),
             },
         ],
