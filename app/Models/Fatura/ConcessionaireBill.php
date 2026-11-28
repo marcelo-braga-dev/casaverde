@@ -17,6 +17,8 @@ class ConcessionaireBill extends Model
     use HasFactory;
 
     protected $fillable = [
+        'charge_waived_at',
+        'charge_waived_by_user_id',
         'client_profile_id',
         'consumer_unit_id',
         'usina_id',
@@ -67,6 +69,7 @@ class ConcessionaireBill extends Model
         'injected_consumption_discount_percent' => 'decimal:2',
         'extracted_payload' => 'array',
         'reviewed_at' => 'datetime',
+        'charge_waived_at' => 'datetime',
     ];
 
     protected $appends = [
@@ -141,6 +144,11 @@ class ConcessionaireBill extends Model
     {
         return $this->belongsTo(ClientDiscountRule::class, 'client_profile_id', 'client_profile_id')
             ->where('is_active', true);
+    }
+
+    public function isChargeWaived(): bool
+    {
+        return $this->charge_waived_at !== null;
     }
 
     public function getPdfLinkAttribute(): ?string

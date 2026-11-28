@@ -1,7 +1,34 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, alpha } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Radio, RadioGroup, Stack, TextField, Typography, alpha } from '@mui/material';
 import { IconArrowRight } from '@tabler/icons-react';
 
+// Valor efetivo do campo: o digitado ou o padrão da configuração (field.default).
+export const fieldValue = (field, values) => values[field.name] ?? field.default;
+
 function Field({ field, value, onChange, autoFocus }) {
+    if (field.type === 'radio') {
+        return (
+            <Box>
+                {field.label && <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.5 }}>{field.label}</Typography>}
+                <RadioGroup value={value ?? ''} onChange={(event) => onChange(event.target.value)}>
+                    {field.options.map((option) => (
+                        <FormControlLabel
+                            key={option.value}
+                            value={option.value}
+                            control={<Radio size="small" />}
+                            sx={{ alignItems: 'flex-start', mb: 0.75, '& .MuiRadio-root': { pt: 0.25 } }}
+                            label={(
+                                <Box>
+                                    <Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{option.label}</Typography>
+                                    {option.description && <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{option.description}</Typography>}
+                                </Box>
+                            )}
+                        />
+                    ))}
+                </RadioGroup>
+            </Box>
+        );
+    }
+
     return (
         <TextField
             autoFocus={autoFocus}
@@ -26,7 +53,7 @@ export default function KanbanMoveDialog({ open, from, to, confirmation, values,
     if (!open || !confirmation) return <Dialog open={false} />;
 
     const fields = confirmation.fields ?? (confirmation.field ? [confirmation.field] : []);
-    const missing = fields.some((field) => field.required && !String(values[field.name] ?? '').trim());
+    const missing = fields.some((field) => field.required && !String(fieldValue(field, values) ?? '').trim());
     const disabled = missing || Boolean(confirmation.confirmDisabled);
 
     return (
@@ -52,8 +79,8 @@ export default function KanbanMoveDialog({ open, from, to, confirmation, values,
                         <Field
                             key={field.name}
                             field={field}
-                            autoFocus={index === 0}
-                            value={values[field.name]}
+                            autoFocus={index === 0 && field.type !== 'radio'}
+                            value={fieldValue(field, values)}
                             onChange={(value) => onChange({ ...values, [field.name]: value })}
                         />
                     ))}

@@ -24,8 +24,9 @@ class BillBoardService
         return [
             ['value' => 'blocked', 'label' => 'Com pendências', 'description' => 'Corrigir antes de aprovar', 'color' => '#DC2626', 'closed' => false],
             ['value' => 'ready', 'label' => 'Prontas para aprovar', 'description' => 'Arraste para aprovar e gerar a cobrança', 'color' => '#2563EB', 'closed' => false],
-            ['value' => 'no_charge', 'label' => 'Aprovadas sem cobrança', 'description' => 'A rotina horária tenta gerar de novo', 'color' => '#D97706', 'closed' => false],
+            ['value' => 'no_charge', 'label' => 'Aprovadas sem cobrança', 'description' => 'Gere a cobrança (corrija a fatura antes, se preciso)', 'color' => '#D97706', 'closed' => false],
             ['value' => 'charged', 'label' => 'Cobrança gerada', 'description' => 'Acompanhe no quadro de cobranças', 'color' => '#16A34A', 'closed' => false],
+            ['value' => 'waived', 'label' => 'Não cobrar', 'description' => 'Cobrança cancelada em definitivo', 'color' => '#94A3B8', 'closed' => true],
         ];
     }
 
@@ -39,7 +40,7 @@ class BillBoardService
             // Pendentes são sempre trabalho a fazer; aprovadas só as recentes, salvo filtro de competência.
             ->when(! $hasPeriod, fn ($q) => $q->where(fn ($w) => $w->where('review_status', '!=', 'approved')
                 ->orWhere('reviewed_at', '>=', now()->subDays(self::APPROVED_VISIBLE_DAYS))
-                ->orWhereDoesntHave('customerCharge')))
+                ->orWhere(fn ($pending) => $pending->whereNull('charge_waived_at')->whereDoesntHave('customerCharge'))))
             ->when($filters['reference_month'] ?? null, fn ($q, $month) => $q->where('reference_month', $month))
             ->when($filters['reference_year'] ?? null, fn ($q, $year) => $q->where('reference_year', $year))
             ->when($filters['client_name'] ?? null, fn ($q, $name) => $q->whereHas('clientProfile', fn ($c) => $c
@@ -62,6 +63,7 @@ class BillBoardService
         $stage = match (true) {
             ! $approved && $blockers !== [] => 'blocked',
             ! $approved => 'ready',
+            $charge === null && $bill->isChargeWaived() => 'waived',
             $charge === null => 'no_charge',
             default => 'charged',
         };
@@ -93,6 +95,7 @@ class BillBoardService
                 'status' => $charge->status,
                 'final_amount' => (float) $charge->final_amount,
             ] : null,
+            'waived_at' => $bill->charge_waived_at?->format('d/m/Y'),
             'days_in_stage' => $days,
             'stalled' => in_array($stage, ['blocked', 'ready', 'no_charge'], true) && $days !== null && $days > self::STALLED_AFTER_DAYS,
         ];

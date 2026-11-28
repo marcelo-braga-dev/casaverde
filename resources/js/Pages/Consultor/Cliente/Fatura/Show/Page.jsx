@@ -573,6 +573,11 @@ const Page = ({ bill, activeCharge = null, suggestedUsinaId, energyBreakdown, us
                                                 </span>
                                             </Tooltip>
                                         )}
+                                        {bill.charge_waived_at && !activeCharge && (
+                                            <Alert severity="info" sx={{ borderRadius: 2, width: "100%" }}>
+                                                Esta fatura foi marcada para não ser cobrada. Gerar a cobrança desfaz essa marcação.
+                                            </Alert>
+                                        )}
                                         {bill.review_status === "approved" && !activeCharge && (
                                             <Button variant="contained" startIcon={<IconWallet size={18} />} color="warning" onClick={() => router.post(route("admin.financeiro.cobrancas.generate-from-bill", bill.id))} sx={{ fontWeight: 700 }}>
                                                 Gerar Cobrança
@@ -597,7 +602,7 @@ const Page = ({ bill, activeCharge = null, suggestedUsinaId, energyBreakdown, us
                                     <SectionHeader icon={<IconPencil size={18} color="#fff" />} label="Correção Manual dos Dados" gradient="var(--cv-gradient-primary)" />
                                     {activeCharge && (
                                         <Alert severity="info" sx={{ borderRadius: 2, mb: 2 }}>
-                                            Esta fatura já gerou a cobrança #{activeCharge.id}. Para corrigir os dados, cancele a cobrança antes: uma nova é gerada com os dados corrigidos.
+                                            Esta fatura já gerou a cobrança #{activeCharge.id}. Para corrigir os dados, cancele a cobrança escolhendo “Cancelar para corrigir a fatura”; depois de salvar a correção, use “Gerar Cobrança”.
                                         </Alert>
                                     )}
                                     <form onSubmit={submit}>

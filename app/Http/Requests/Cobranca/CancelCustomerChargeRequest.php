@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Cobranca;
 
+use App\Enums\Cobranca\ChargeCancelMode;
 use App\src\Roles\RoleUser;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CancelCustomerChargeRequest extends FormRequest
 {
@@ -16,6 +18,8 @@ class CancelCustomerChargeRequest extends FormRequest
     {
         return [
             'reason' => ['nullable', 'string', 'max:1000'],
+            'mode' => ['nullable', Rule::enum(ChargeCancelMode::class)],
+            'stay' => ['nullable', 'boolean'],
         ];
     }
 }

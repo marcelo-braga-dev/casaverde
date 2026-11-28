@@ -135,7 +135,7 @@ const PROVIDER_LABELS = {
     mercado_pago: "Mercado Pago",
 };
 
-export default function Page({ charge, aguardandoNovoBoleto = false }) {
+export default function Page({ charge, aguardandoNovoBoleto = false, cancelModes = [] }) {
     const admin = isAdmin(useAuthUser());
     const { flash } = usePage().props;
     const hasActivePayment = charge.payment_slips?.some((payment) =>
@@ -1086,6 +1086,7 @@ export default function Page({ charge, aguardandoNovoBoleto = false }) {
             <CancelChargeDialog
                 open={cancelDialogOpen}
                 charge={charge}
+                modes={cancelModes}
                 onClose={() => setCancelDialogOpen(false)}
             />
         </Layout>

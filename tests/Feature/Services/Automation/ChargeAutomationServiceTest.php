@@ -33,7 +33,7 @@ describe('ChargeAutomationService::generateMissingCharges', function () {
         Bus::assertNotDispatched(GenerateChargeFromApprovedBillJob::class);
     });
 
-    it('dispatches a job again for a bill whose only charge was cancelled, allowing an automatic reissue', function () {
+    it('does not reissue a cancelled charge: what happens to the bill is chosen on cancel', function () {
         Bus::fake();
 
         $bill = ConcessionaireBill::factory()->create(['review_status' => 'approved']);
@@ -41,7 +41,17 @@ describe('ChargeAutomationService::generateMissingCharges', function () {
 
         $this->service->generateMissingCharges();
 
-        Bus::assertDispatched(GenerateChargeFromApprovedBillJob::class, fn ($job) => $job->billId === $bill->id);
+        Bus::assertNotDispatched(GenerateChargeFromApprovedBillJob::class);
+    });
+
+    it('skips a bill marked as not to be charged', function () {
+        Bus::fake();
+
+        ConcessionaireBill::factory()->create(['review_status' => 'approved', 'charge_waived_at' => now()]);
+
+        $this->service->generateMissingCharges();
+
+        Bus::assertNotDispatched(GenerateChargeFromApprovedBillJob::class);
     });
 
     it('does not dispatch a job for a bill that is not approved', function () {

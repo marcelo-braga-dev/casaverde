@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Cobranca;
 
+use App\Enums\Cobranca\ChargeCancelMode;
 use App\Http\Controllers\Controller;
 use App\Models\Cobranca\CustomerCharge;
 use App\Repositories\Cobranca\CustomerChargeRepository;
@@ -48,6 +49,7 @@ class CustomerChargeController extends Controller
                 'histories.user',
             ]),
             'aguardandoNovoBoleto' => $cobranca->isAguardandoNovoBoleto(),
+            'cancelModes' => ChargeCancelMode::options(),
         ]);
     }
 }

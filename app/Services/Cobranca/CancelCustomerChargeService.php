@@ -2,6 +2,7 @@
 
 namespace App\Services\Cobranca;
 
+use App\Enums\Cobranca\ChargeCancelMode;
 use App\Models\Cobranca\CustomerCharge;
 use App\Models\Cobranca\CustomerChargeHistory;
 use App\Services\Automation\GenerateChargeReminderAlertService;
@@ -16,9 +17,14 @@ class CancelCustomerChargeService
         private readonly CancelPaymentSlipService $cancelPaymentSlipService,
         private readonly PaymentSlipExpiredAlertService $expiredAlertService,
         private readonly GenerateChargeReminderAlertService $reminderAlertService,
+        private readonly GenerateCustomerChargeFromBillService $generateFromBill,
     ) {}
 
-    public function handle(CustomerCharge $charge, ?string $reason = null): CustomerCharge
+    /**
+     * Cancela a cobrança. Quando ela veio de uma fatura de concessionária, $mode diz o que
+     * fazer com a fatura (ver ChargeCancelMode). Com Reissue, devolve a nova cobrança.
+     */
+    public function handle(CustomerCharge $charge, ?string $reason = null, ChargeCancelMode $mode = ChargeCancelMode::CorrectBill): CustomerCharge
     {
         if ($charge->isPaid()) {
             throw new InvalidArgumentException('Não é possível cancelar uma cobrança já paga.');
@@ -36,7 +42,7 @@ class CancelCustomerChargeService
             throw new InvalidArgumentException('Não é possível cancelar uma cobrança já paga.');
         }
 
-        return DB::transaction(function () use ($charge, $reason) {
+        $cancelled = DB::transaction(function () use ($charge, $reason, $mode) {
             $charge->load('paymentSlips');
 
             foreach ($charge->paymentSlips as $paymentSlip) {
@@ -62,13 +68,30 @@ class CancelCustomerChargeService
             $this->expiredAlertService->resolveFor($charge, 'Cobrança cancelada.');
             $this->reminderAlertService->resolveFor($charge, 'Cobrança cancelada.');
 
+            $bill = $charge->bill;
+
             CustomerChargeHistory::log(
                 $charge,
                 'cancelled',
-                $reason ? "Cobrança cancelada. Motivo: {$reason}" : 'Cobrança cancelada.'
+                ($reason ? "Cobrança cancelada. Motivo: {$reason}" : 'Cobrança cancelada.')
+                    .($bill ? ' '.match ($mode) {
+                        ChargeCancelMode::Reissue => 'Nova cobrança gerada a partir da fatura.',
+                        ChargeCancelMode::CorrectBill => "Fatura #{$bill->id} liberada para correção.",
+                        ChargeCancelMode::Waive => "Fatura #{$bill->id} marcada para não ser cobrada.",
+                    } : '')
             );
+
+            if ($bill && $mode === ChargeCancelMode::Waive) {
+                $bill->update(['charge_waived_at' => now(), 'charge_waived_by_user_id' => auth()->id()]);
+            }
 
             return $charge;
         });
+
+        if ($cancelled->bill && $mode === ChargeCancelMode::Reissue) {
+            return $this->generateFromBill->handle($cancelled->bill->fresh());
+        }
+
+        return $cancelled;
     }
 }

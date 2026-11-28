@@ -208,7 +208,7 @@ Camadas:
 ## 7.5 Pagamento
 1. Na cobrança: **Gerar pagamento → Mercado Pago Pix ou Boleto** (`GeneratePaymentSlipService`, com `Cache::lock` e `X-Idempotency-Key`).
 2. O cliente recebe e-mail (`ChargePaymentMail`) e vê Pix copia e cola, linha digitável e PDF no portal (`cliente.cobrancas.show`).
-3. Baixa por webhook (`/webhooks/payments/mercado-pago`, assinatura obrigatória, processado em fila) ou pela sincronização a cada 5 min.
+3. Baixa por webhook (`/webhooks/payments/mercado-pago`, assinatura obrigatória, processado em fila) ou pela sincronização (rede de segurança: a cada 5 min nas primeiras 24h do boleto/Pix, depois de hora em hora).
 4. Boleto vencido vira `expired`, alerta o consultor e continua sendo sincronizado por 10 dias.
 
 ## 7.6 Dashboards
@@ -230,7 +230,8 @@ Agendamentos (`routes/console.php`, todos com `withoutOverlapping()`; desligados
 | `concessionaire-bills:import` | de hora em hora | Importa faturas por IMAP |
 | `casaverde:generate-monthly-charges` | de hora em hora | Gera cobranças de faturas aprovadas |
 | `casaverde:mark-overdue-charges` | 10 min | Marca cobranças vencidas |
-| `casaverde:sync-payments` | 5 min | Sincroniza pagamentos pendentes com o Mercado Pago |
+| `casaverde:sync-payments` | 5 min | Sincroniza pagamentos pendentes com o Mercado Pago (cada slip no seu intervalo: 5 min nas primeiras 24h, 1h depois, 6h se vencido) |
+| `casaverde:backup-database` | 02:30 | Backup compactado do banco (local + disco externo `BACKUP_REMOTE_DISK`) |
 | `casaverde:expire-payment-slips` | 06:00 | Expira boletos/Pix vencidos |
 | `casaverde:send-charge-reminders` | 08:00 | Lembretes pré e pós-vencimento (alerta + link WhatsApp; e-mail ao cliente 3 dias antes) |
 | `casaverde:scan-operational-health` | hora:30 | Varredura de saúde operacional |

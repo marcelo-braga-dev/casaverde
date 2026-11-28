@@ -21,7 +21,7 @@ import {
 } from '@dnd-kit/core';
 import { IconArrowRight } from '@tabler/icons-react';
 import KanbanColumn from './KanbanColumn';
-import KanbanMoveDialog from './KanbanMoveDialog';
+import KanbanMoveDialog, { fieldValue } from './KanbanMoveDialog';
 
 function readCollapsed(key, stages) {
     try {
@@ -106,7 +106,7 @@ function DraggableItem({ item, statusKey, stage, onClick, children }) {
  *   substitui por { method, url, data } quando cada transição tem seu próprio endpoint.
  * - canMove(item, from, to) diz se a transição é permitida (colunas inválidas ficam apagadas).
  * - confirmMove(item, from, to) devolve null (move direto) ou a configuração do popup:
- *   { title, message, body, fields: [{ name, label, type, required, min, helperText }], danger,
+ *   { title, message, body, fields: [{ name, label, type, required, min, helperText, default, options }], danger,
  *   confirmLabel, confirmDisabled, hideConfirm }. É recalculado com o cartão atualizado enquanto
  *   o popup está aberto (ex.: pendência resolvida dentro do próprio popup libera o botão).
  * - moveRequest pode devolver uma lista de requisições, enviadas em sequência.
@@ -203,7 +203,10 @@ export default function KanbanBoard({
 
     const confirmPending = () => {
         const fields = confirmation.fields ?? (confirmation.field ? [confirmation.field] : []);
-        const data = Object.fromEntries(fields.map((field) => [field.name, values[field.name] === '' || values[field.name] === undefined ? null : values[field.name]]));
+        const data = Object.fromEntries(fields.map((field) => {
+            const value = fieldValue(field, values);
+            return [field.name, value === '' || value === undefined ? null : value];
+        }));
         commitMove(pendingItem, pending.status, data);
         setPending(null);
     };

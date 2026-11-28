@@ -153,12 +153,8 @@ class OperationalHealthScanService
             ->active()
             ->whereNotNull('provider_payment_id')
             ->where('generated_at', '<', $staleBefore)
-            ->get()
-            ->filter(function (PaymentSlip $slip) use ($staleBefore) {
-                $syncedAt = $slip->response_payload['synced_at'] ?? null;
-
-                return ! $syncedAt || now()->parse($syncedAt)->lt($staleBefore);
-            });
+            ->where(fn ($q) => $q->whereNull('last_synced_at')->orWhere('last_synced_at', '<', $staleBefore))
+            ->get();
 
         return $this->aggregate(
             OperationalAlertNotifier::MODULE_SISTEMA,

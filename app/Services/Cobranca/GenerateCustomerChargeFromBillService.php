@@ -78,6 +78,11 @@ class GenerateCustomerChargeFromBillService
                 'approved_at' => $opens ? now() : null,
             ]);
 
+            // Gerar pela fatura desfaz um "não cobrar" anterior.
+            if ($bill->isChargeWaived()) {
+                $bill->update(['charge_waived_at' => null, 'charge_waived_by_user_id' => null]);
+            }
+
             CustomerChargeHistory::log(
                 $charge,
                 $opens ? 'approved' : 'generated',

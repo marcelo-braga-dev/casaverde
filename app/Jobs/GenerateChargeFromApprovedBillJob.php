@@ -30,7 +30,7 @@ class GenerateChargeFromApprovedBillJob implements ShouldBeUnique, ShouldQueue
     {
         $bill = ConcessionaireBill::query()->find($this->billId);
 
-        if (! $bill || $bill->review_status !== 'approved' || $bill->customerCharge()->exists()) {
+        if (! $bill || $bill->review_status !== 'approved' || $bill->isChargeWaived() || $bill->charges()->exists()) {
             return;
         }
 

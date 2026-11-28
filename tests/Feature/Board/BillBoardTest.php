@@ -33,12 +33,24 @@ describe('Quadro de faturas', function () {
             ->get(route('admin.relatorios.faturas.quadro'))
             ->assertOk()
             ->assertInertia(function (Assert $page) use ($blocked, $ready, $noCharge, $charged) {
-                $page->component('Admin/Fatura/Board/Page')->has('stages', 4)->has('bills', 4);
+                $page->component('Admin/Fatura/Board/Page')->has('stages', 5)->has('bills', 4);
                 $stages = collect($page->toArray()['props']['bills'])->pluck('stage', 'id');
                 expect($stages[$blocked->id])->toBe('blocked')
                     ->and($stages[$ready->id])->toBe('ready')
                     ->and($stages[$noCharge->id])->toBe('no_charge')
                     ->and($stages[$charged->id])->toBe('charged');
+            });
+    });
+
+    it('puts a bill marked as not to be charged in its own column and hides it once old', function () {
+        $recent = readyBill(['review_status' => 'approved', 'reviewed_at' => now(), 'charge_waived_at' => now()]);
+        readyBill(['review_status' => 'approved', 'reviewed_at' => now()->subDays(60), 'charge_waived_at' => now()->subDays(60)]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.relatorios.faturas.quadro'))
+            ->assertInertia(function (Assert $page) use ($recent) {
+                $page->has('bills', 1);
+                expect($page->toArray()['props']['bills'][0])->toMatchArray(['id' => $recent->id, 'stage' => 'waived']);
             });
     });
 

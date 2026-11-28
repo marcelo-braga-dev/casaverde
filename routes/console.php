@@ -21,6 +21,9 @@ if (! config('demo.enabled')) {
     Schedule::command('casaverde:scan-operational-health')->hourlyAt(30)->withoutOverlapping(60);
 
     Schedule::command('queue:prune-failed', ['--hours' => 24 * 30])->daily();
+
+    // Madrugada: fora do horário de uso e antes da importação das 07h.
+    Schedule::command('casaverde:backup-database')->dailyAt('02:30')->withoutOverlapping(120);
 }
 
 // Também na demonstração: os visitantes geram PDFs temporários ao abrir propostas.

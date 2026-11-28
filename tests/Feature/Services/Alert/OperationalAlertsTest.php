@@ -285,7 +285,12 @@ describe('Operational alerts for failures that compromise billing', function () 
             PaymentSlip::factory()->create([
                 'payment_provider_account_id' => $account->id,
                 'generated_at' => now()->subHours(5),
-                'response_payload' => ['synced_at' => now()->subHours(4)->toDateTimeString()],
+                'last_synced_at' => now()->subHours(4),
+            ]);
+            PaymentSlip::factory()->create([
+                'payment_provider_account_id' => $account->id,
+                'generated_at' => now()->subHours(5),
+                'last_synced_at' => now()->subMinutes(30),
             ]);
             ConcessionaireBill::factory()->create(['review_status' => 'pending_review', 'created_at' => now()->subDays(5)]);
 

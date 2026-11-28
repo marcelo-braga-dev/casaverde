@@ -69,7 +69,11 @@ O que resta abaixo: **uma decisão de negócio** e **recomendações** que não 
 
 ### D1. Cobrança cancelada é recriada automaticamente
 
-- [ ] Decidir
+- [x] Resolvido em 2026-11-28 com a opção (b), em três modos. Ao cancelar uma cobrança, o popup (quadro) e o diálogo (detalhe) perguntam o que fazer com a fatura (`ChargeCancelMode`):
+  - **Cancelar e gerar nova cobrança agora** (`reissue`) — gera outra na hora com os dados atuais da fatura.
+  - **Cancelar para corrigir a fatura** (`correct_bill`, padrão) — a fatura fica liberada para edição; depois, "Gerar cobrança" na fatura.
+  - **Cancelar definitivamente** (`waive`) — a fatura vai para a coluna "Não cobrar" do quadro de faturas e sai das pendências; gerar a cobrança depois pela fatura desfaz a marcação.
+  - A rotina horária não recria mais cobrança cancelada; só gera para fatura aprovada que nunca teve cobrança.
 - **Hoje:** cancelada a cobrança de uma fatura aprovada, `casaverde:generate-monthly-charges` (horária) gera outra em até 1 hora. É intencional (`tests/Feature/Services/Automation/ChargeAutomationServiceTest.php`) e sustenta o fluxo "cancelar → corrigir fatura → nova cobrança".
 - **Problema:** não existe como simplesmente **não cobrar** uma fatura aprovada, a não ser excluí-la.
 - **Opções:** (a) manter; (b) separar em duas ações — "Cancelar e reemitir" e "Cancelar definitivamente" (marca a fatura para a rotina pular); (c) desligar a reemissão automática e deixar só o botão "Gerar cobrança".
@@ -82,16 +86,17 @@ O que resta abaixo: **uma decisão de negócio** e **recomendações** que não 
 ### 🟠 Alta — antes ou logo após o lançamento
 
 #### R1. Sincronização com o Mercado Pago não escala
-- [ ] Pendente
+- [x] Resolvido em 2026-11-28 — `payment_slips.last_synced_at`; slip das últimas 24h a cada rodada, depois de hora em hora, vencido a cada 6h. A varredura de saúde usa a mesma coluna. Com 500 slips antigos ativos: de ~144 mil para ~12 mil consultas/dia.
 - **Evidência:** `PaymentAutomationService::syncPendingPayments()` consulta **todos** os Pix/boletos ativos a cada 5 minutos (`routes/console.php`). Com 500 ativos são ~144 mil chamadas/dia; o MP responde 429.
 - **Ação:** confiar no webhook como caminho principal e espaçar o sync pela idade/última sincronização (ex.: a cada 5 min na primeira hora, horário até o vencimento, diário depois). Guardar `last_synced_at` em `payment_slips`.
 
 #### R2. Backup do banco
-- [ ] Pendente (item 3 do `LANCAMENTO.md`, fora do escopo em 2026-10-03)
+- [x] Rotina criada em 2026-11-28 — `casaverde:backup-database` às 02:30 (`mysqldump` compactado, retenção de 14 dias, alerta crítico se falhar).
+- [ ] **Pendente na operação:** configurar um disco externo (`BACKUP_REMOTE_DISK`; S3/Backblaze exigem `composer require league/flysystem-aws-s3-v3`, SFTP exige `league/flysystem-sftp-v3`) — até lá, um alerta de aviso lembra que as cópias estão só no servidor. Guardar o `APP_KEY` no cofre de senhas, incluir os PDFs de `storage/app` no backup de arquivos do servidor e testar uma restauração.
 - Único risco de perda irreversível. Dump diário fora do servidor, com teste de restauração.
 
 #### R3. Erros de produção invisíveis
-- [ ] Pendente (item 7 do `LANCAMENTO.md`)
+- [x] Resolvido em 2026-11-28 — todo erro não tratado vira alerta no sino do admin (um por origem, com contagem e URL), além do log. Opcional no futuro: Sentry/Flare para stack trace completo e agrupamento entre servidores.
 - `bootstrap/app.php` não tem nenhum tratamento em `withExceptions`. Ligar um serviço de captura (Sentry, Flare ou similar) ou ao menos alerta por e-mail para exceções não tratadas.
 
 ### 🟡 Média — qualidade e desempenho
@@ -140,7 +145,7 @@ A produção (`/www/wwwroot/casa_verde/crm`) não recebeu nenhuma mudança desta
 cd /www/wwwroot/casa_verde/crm
 git pull
 composer install --no-dev --optimize-autoloader
-php83 artisan migrate --force      # 2026_11_28_100000 (status de usuário) e 2026_11_28_110000 (backfill de energia alocada)
+php83 artisan migrate --force      # 2026_11_28_100000 (status de usuário), 110000 (energia alocada), 120000 (não cobrar) e 121000 (last_synced_at)
 npm ci && npm run build
 php83 artisan optimize:clear && php83 artisan optimize
 php83 artisan queue:restart
@@ -150,5 +155,7 @@ Depois do deploy, conferir:
 - [ ] Quadro de Usinas mostra ocupação diferente de zero nas usinas com clientes vinculados.
 - [ ] Tela Acessos: usuários de clientes com status "Ativo" (não "Desconhecido").
 - [ ] Uma fatura aprovada com cobrança não permite salvar correções (aviso na aba de edição).
+- [ ] `php83 artisan schedule:list` mostra `casaverde:backup-database` às 02:30; rodar uma vez à mão (`php83 artisan casaverde:backup-database`) e conferir o arquivo em `storage/app/private/backups`.
+- [ ] `BACKUP_REMOTE_DISK` configurado (ou alerta "Backup guardado só no próprio servidor" aceito conscientemente).
 - [ ] `php83 artisan schedule:list` sem erros e worker `casa-verde-queue` ativo.
 - [ ] Criar a tag: `git tag -a v1.0.0 -m "Lançamento 1.0.0" && git push origin v1.0.0`.

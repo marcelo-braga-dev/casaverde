@@ -11,7 +11,10 @@ class ChargeAutomationService
     {
         ConcessionaireBill::query()
             ->where('review_status', 'approved')
-            ->doesntHave('customerCharge')
+            // Rede de segurança só para fatura que nunca gerou cobrança (falha na aprovação).
+            // Cobrança cancelada é decisão humana: reemitir, corrigir ou não cobrar (ChargeCancelMode).
+            ->doesntHave('charges')
+            ->whereNull('charge_waived_at')
             ->chunkById(100, function ($bills) {
                 foreach ($bills as $bill) {
                     GenerateChargeFromApprovedBillJob::dispatch($bill->id);

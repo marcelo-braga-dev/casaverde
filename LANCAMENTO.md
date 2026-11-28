@@ -63,7 +63,7 @@ Nenhum bloqueador pendente (4 e 5 concluídos em produção). Itens 3, 7, 12, 13
 
 ### 3. Backup do banco de dados
 
-- [ ] ⏸️ Fora do escopo do lançamento (decisão em 2026-10-03)
+- [x] Rotina criada em 2026-11-28: `casaverde:backup-database` (02:30, ver `REVISAO_1.0.0.md` R2). Falta configurar o disco externo (`BACKUP_REMOTE_DISK`), o backup dos arquivos e o teste de restauração.
 - **Problema:** não existe rotina de backup.
 - **Ação:**
   - Backup diário do MySQL para armazenamento externo ao servidor (S3, Backblaze, Google Drive etc.), com retenção definida. Opção pronta: `spatie/laravel-backup` agendado em `routes/console.php`; alternativa: `mysqldump` via cron.

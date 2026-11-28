@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Cobranca;
 
+use App\Enums\Cobranca\ChargeCancelMode;
 use App\Http\Controllers\Controller;
 use App\Models\Cobranca\CustomerCharge;
 use App\Models\Users\User;
@@ -27,6 +28,7 @@ class ChargeBoardController extends Controller
                 ? User::query()->where('role_id', RoleUser::$CONSULTOR)->orderBy('name')->get(['id', 'name'])
                 : [],
             'closedVisibleDays' => ChargeBoardService::CLOSED_VISIBLE_DAYS,
+            'cancelModes' => ChargeCancelMode::options(),
         ]);
     }
 }

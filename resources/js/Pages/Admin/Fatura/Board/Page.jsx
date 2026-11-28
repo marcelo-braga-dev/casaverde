@@ -27,11 +27,13 @@ const todayIso = () => {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 };
 
-// Aprovar (pendente → cobrança gerada) e gerar a cobrança que faltou (sem cobrança → cobrança gerada).
+// Aprovar (pendente → cobrança gerada) e gerar a cobrança que faltou (sem cobrança ou marcada
+// para não cobrar → cobrança gerada).
 const TRANSITIONS = {
     blocked: ['charged'],
     ready: ['charged'],
     no_charge: ['charged'],
+    waived: ['charged'],
     charged: [],
 };
 
@@ -112,10 +114,12 @@ export default function BillBoardPage({ stages, bills, filters = {}, concessiona
 
     const confirmMove = (bill, from) => {
         const who = `${bill.client_name} · ${bill.reference_label ?? `fatura #${bill.id}`}`;
-        if (from === 'no_charge') {
+        if (from === 'no_charge' || from === 'waived') {
             return {
                 title: 'Gerar cobrança',
-                message: `A fatura de ${who} foi aprovada, mas a cobrança não foi gerada. Gerar agora (${formatMoney(bill.charge_estimate)})?`,
+                message: from === 'waived'
+                    ? `A fatura de ${who} foi marcada para não ser cobrada${bill.waived_at ? ` em ${bill.waived_at}` : ''}. Gerar a cobrança mesmo assim (${formatMoney(bill.charge_estimate)})?`
+                    : `A fatura de ${who} foi aprovada e está sem cobrança. Gerar agora (${formatMoney(bill.charge_estimate)})?`,
                 confirmLabel: 'Gerar cobrança',
                 fields: dueField(bill),
             };
@@ -133,7 +137,7 @@ export default function BillBoardPage({ stages, bills, filters = {}, concessiona
         };
     };
 
-    const moveRequest = (bill, to, values) => (bill.stage === 'no_charge'
+    const moveRequest = (bill, to, values) => (['no_charge', 'waived'].includes(bill.stage)
         ? { method: 'post', url: route('admin.financeiro.cobrancas.generate-from-bill', bill.id), data: { stay: true, charge_due_date: values.charge_due_date } }
         : { method: 'post', url: route('consultor.cliente.faturas.approve', bill.id), data: { charge_due_date: values.charge_due_date } });
 
@@ -210,6 +214,8 @@ export default function BillBoardPage({ stages, bills, filters = {}, concessiona
                             stalled={bill.stalled}
                             footer={bill.stage === 'charged'
                                 ? <CardFooterNote icon={IconCircleCheck} tone="success">Fatura de {formatMoney(bill.valor_total)}</CardFooterNote>
+                                : bill.stage === 'waived'
+                                ? <CardFooterNote icon={IconCircleCheck} tone="default">Não cobrar{bill.waived_at ? ` desde ${bill.waived_at}` : ''}</CardFooterNote>
                                 : (
                                     <CardFooterNote icon={bill.stalled ? IconAlertTriangle : IconClockHour4} tone={bill.stalled ? 'warning' : 'default'}>
                                         {bill.days_in_stage === 0 ? 'Hoje' : `Há ${bill.days_in_stage} dia${bill.days_in_stage === 1 ? '' : 's'}`}

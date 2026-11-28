@@ -30,14 +30,30 @@ class PaymentAutomationService
             });
     }
 
+    // O webhook é o caminho principal da baixa; o sync é a rede de segurança. Consultar todo
+    // slip ativo a cada 5 minutos não escalava (centenas de chamadas por rodada, HTTP 429), então
+    // o intervalo cresce com a idade: recém-emitido a cada rodada, depois de hora em hora, e o
+    // vencido (que só muda se um pagamento compensar) a cada 6 horas.
+    private const RECENT_SLIP_HOURS = 24;
+
+    private const ACTIVE_SYNC_INTERVAL_MINUTES = 60;
+
+    private const EXPIRED_SYNC_INTERVAL_HOURS = 6;
+
     public function syncPendingPayments(): void
     {
         PaymentSlip::query()
             ->where(function ($query) {
-                $query->active()
+                $query->where(fn ($active) => $active->active()->where(fn ($due) => $due
+                    ->whereNull('last_synced_at')
+                    ->orWhere('generated_at', '>=', now()->subHours(self::RECENT_SLIP_HOURS))
+                    ->orWhere('last_synced_at', '<=', now()->subMinutes(self::ACTIVE_SYNC_INTERVAL_MINUTES))))
                     ->orWhere(fn ($q) => $q
                         ->where('status', 'expired')
                         ->whereDate('due_date', '>=', now()->subDays(self::EXPIRED_SYNC_GRACE_DAYS))
+                        ->where(fn ($due) => $due
+                            ->whereNull('last_synced_at')
+                            ->orWhere('last_synced_at', '<=', now()->subHours(self::EXPIRED_SYNC_INTERVAL_HOURS)))
                         // Cobrança cancelada não recebe mais: consultar só gastava cota do MP (HTTP 429).
                         ->whereHas('charge', fn ($charge) => $charge->where('status', '!=', 'cancelled')));
             })

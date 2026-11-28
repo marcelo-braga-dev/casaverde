@@ -103,7 +103,8 @@ Quando for trocar de sandbox para produção:
 4. Gere a chave secreta de assinatura de produção e atualize `MERCADOPAGO_WEBHOOK_SECRET`.
    **Obrigatório:** sem `webhook_secret` na conta, o endpoint
    `/webhooks/payments/mercado-pago` recusa todas as notificações (401). Nesse caso a
-   confirmação de pagamento depende só do sync automático a cada 5 minutos.
+   confirmação de pagamento depende só do sync automático (a cada 5 minutos nas primeiras
+   24h do boleto/Pix, depois de hora em hora — a baixa pode atrasar até 1 hora).
 5. Rode o seeder de novo (ou atualize pela tela de Contas de Pagamento).
 
 ## 6. Qual API o sistema usa (importante)

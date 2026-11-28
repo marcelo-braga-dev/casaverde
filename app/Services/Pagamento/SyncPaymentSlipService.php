@@ -48,6 +48,7 @@ class SyncPaymentSlipService
                     'sync' => $response->rawPayload,
                     'synced_at' => now()->toDateTimeString(),
                 ]),
+                'last_synced_at' => now(),
             ]);
 
             if ($response->status === 'paid' && ! $wasAlreadyPaid) {

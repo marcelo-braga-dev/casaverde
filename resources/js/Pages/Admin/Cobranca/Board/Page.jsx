@@ -97,7 +97,7 @@ function QuickActions({ charge, onGenerate, copied, onCopy }) {
     );
 }
 
-export default function ChargeBoardPage({ stages, charges, filters = {}, consultores = [], closedVisibleDays }) {
+export default function ChargeBoardPage({ stages, charges, filters = {}, consultores = [], closedVisibleDays, cancelModes = [] }) {
     const showConsultor = consultores.length > 0;
     const [panel, setPanel] = useState(null);
     const [batchOpen, setBatchOpen] = useState(false);
@@ -170,7 +170,11 @@ export default function ChargeBoardPage({ stages, charges, filters = {}, consult
                 danger: true,
                 message: `Cancelar a cobrança de ${who}? Não é possível desfazer, e o boleto/Pix ativo é cancelado.`,
                 confirmLabel: 'Cancelar cobrança',
-                field: { name: 'reason', label: 'Motivo do cancelamento', type: 'textarea', required: true },
+                fields: [
+                    // Cobrança de fatura: escolher o que fazer com a fatura (ChargeCancelMode).
+                    charge.bill_id && { name: 'mode', label: 'E a fatura de concessionária?', type: 'radio', options: cancelModes, default: 'correct_bill', required: true },
+                    { name: 'reason', label: 'Motivo do cancelamento', type: 'textarea', required: true },
+                ].filter(Boolean),
             };
         default:
             return null;
@@ -199,7 +203,7 @@ export default function ChargeBoardPage({ stages, charges, filters = {}, consult
             paid: 'admin.financeiro.cobrancas.mark-paid',
             cancelled: 'admin.financeiro.cobrancas.cancel',
         };
-        return { method: 'post', url: route(routes[to], charge.id), data: values };
+        return { method: 'post', url: route(routes[to], charge.id), data: to === 'cancelled' ? { ...values, stay: true } : values };
     };
 
     return (

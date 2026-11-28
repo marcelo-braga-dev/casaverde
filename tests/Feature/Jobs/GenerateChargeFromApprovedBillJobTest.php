@@ -53,20 +53,21 @@ describe('GenerateChargeFromApprovedBillJob', function () {
             ->and(CustomerCharge::where('client_profile_id', $oldBill->client_profile_id)->count())->toBe(2);
     });
 
-    it('generates a replacement charge for the same bill once the previous charge was cancelled', function () {
+    it('does not recreate a charge that was cancelled: reissuing is chosen on cancel', function () {
         $bill = ConcessionaireBill::factory()->create(['review_status' => 'approved']);
-        $oldCharge = CustomerCharge::factory()->cancelled()->create(['concessionaire_bill_id' => $bill->id]);
+        CustomerCharge::factory()->cancelled()->create(['concessionaire_bill_id' => $bill->id]);
 
         (new GenerateChargeFromApprovedBillJob($bill->id))->handle(app(GenerateCustomerChargeFromBillService::class));
 
-        expect(CustomerCharge::where('concessionaire_bill_id', $bill->id)->count())->toBe(2);
+        expect(CustomerCharge::where('concessionaire_bill_id', $bill->id)->count())->toBe(1);
+    });
 
-        $newCharge = CustomerCharge::where('concessionaire_bill_id', $bill->id)
-            ->where('id', '!=', $oldCharge->id)
-            ->first();
+    it('skips a bill marked as not to be charged', function () {
+        $bill = ConcessionaireBill::factory()->create(['review_status' => 'approved', 'charge_waived_at' => now()]);
 
-        expect($newCharge)->not->toBeNull()
-            ->and($newCharge->status)->toBe('draft');
+        (new GenerateChargeFromApprovedBillJob($bill->id))->handle(app(GenerateCustomerChargeFromBillService::class));
+
+        expect(CustomerCharge::where('concessionaire_bill_id', $bill->id)->count())->toBe(0);
     });
 
     it('does nothing when the bill no longer exists', function () {

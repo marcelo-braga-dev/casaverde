@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectUserByRole;
 use App\Http\Middleware\SecurityHeaders;
+use App\Services\Alert\SystemFailureAlertService;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -49,6 +50,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Erros não tratados viram alerta operacional (sino do admin), além do log. Exceções
+        // esperadas (validação, 403/404, sessão expirada) o Laravel já não reporta.
+        $exceptions->report(function (Throwable $e) {
+            if (! app()->runningUnitTests()) {
+                app(SystemFailureAlertService::class)->unhandledException($e);
+            }
+        });
     })
     ->create();
