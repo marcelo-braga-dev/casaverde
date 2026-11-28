@@ -6,6 +6,7 @@ use App\DTOs\Payments\CreatePaymentDTO;
 use App\DTOs\Payments\PaymentCustomerDTO;
 use App\Exceptions\Payments\PaymentProviderException;
 use App\Models\Cobranca\CustomerCharge;
+use App\Models\Cobranca\CustomerChargeHistory;
 use App\Models\Endereco\Address;
 use App\Models\Pagamento\PaymentSlip;
 use App\Models\Users\UserAddress;
@@ -51,6 +52,10 @@ class GeneratePaymentSlipService
         // "overdue" incluído: cobrança atrasada com boleto vencido precisa de um novo boleto.
         if (! $charge->canReceivePayment()) {
             throw new InvalidArgumentException('A cobrança precisa estar aberta ou atrasada para gerar pagamento.');
+        }
+
+        if ((float) $charge->final_amount <= 0) {
+            throw new InvalidArgumentException('A cobrança está com valor zerado: não há o que cobrar.');
         }
 
         $existingSlip = PaymentSlip::query()
@@ -189,6 +194,18 @@ class GeneratePaymentSlipService
             'response_payload' => $response->rawPayload,
             'generated_at' => now(),
         ]);
+
+        CustomerChargeHistory::log(
+            $charge,
+            'payment_generated',
+            sprintf(
+                '%s #%d gerado: R$ %s, vencimento %s.',
+                $paymentMethod === 'boleto' ? 'Boleto' : 'Pix',
+                $slip->id,
+                number_format((float) $slip->amount, 2, ',', '.'),
+                $slip->due_date?->format('d/m/Y') ?? '—',
+            ),
+        );
 
         $this->expiredAlertService->resolveFor($charge, "Novo boleto/Pix #{$slip->id} emitido.");
         $this->paymentAlerts->generationOk($charge, $account);

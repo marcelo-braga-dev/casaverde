@@ -2,6 +2,7 @@
 
 use App\Models\Cliente\ClientProfile;
 use App\Models\Importacao\ClientEmailImportSetting;
+use App\Models\Importacao\ImportEmailAccount;
 use App\Models\Users\User;
 
 describe('ClientEmailImportSettingController', function () {
@@ -55,7 +56,8 @@ describe('ClientEmailImportSettingController', function () {
         ]);
 
         $this->actingAs($this->admin)
-            ->put(route('admin.fatura-import-settings.update', $setting->id), [
+            ->post(route('consultor.user.cliente.email-import-setting.store'), [
+                'client_profile_id' => $this->client->id,
                 'concessionaria_id' => $setting->concessionaria_id,
                 'sender_filter' => null,
                 'subject_filter' => null,
@@ -89,4 +91,36 @@ describe('ClientEmailImportSettingController', function () {
             ->and(ClientEmailImportSetting::where('client_profile_id', $secondClient->id)->first()->pdf_password)->toBe('senhaClienteB');
     });
 
+    it('returns the previous mailbox to the pool when switching mailboxes', function () {
+        $old = ImportEmailAccount::create(['email' => 'antiga@example.com', 'imap_password' => 'x', 'is_active' => true]);
+        $new = ImportEmailAccount::create(['email' => 'nova@example.com', 'imap_password' => 'x', 'is_active' => true]);
+
+        foreach ([$old, $new] as $account) {
+            $this->actingAs($this->admin)
+                ->post(route('consultor.user.cliente.email-import-setting.store'), [
+                    'client_profile_id' => $this->client->id,
+                    'import_email_account_id' => $account->id,
+                    'is_active' => true,
+                ])
+                ->assertSessionHasNoErrors();
+        }
+
+        expect($old->refresh()->client_profile_id)->toBeNull()
+            ->and($new->refresh()->client_profile_id)->toBe($this->client->id);
+    });
+
+    it('refuses a mailbox already linked to another client', function () {
+        $other = ClientProfile::factory()->create();
+        $account = ImportEmailAccount::create(['email' => 'outro@example.com', 'imap_password' => 'x', 'is_active' => true, 'client_profile_id' => $other->id]);
+
+        $this->actingAs($this->admin)
+            ->post(route('consultor.user.cliente.email-import-setting.store'), [
+                'client_profile_id' => $this->client->id,
+                'import_email_account_id' => $account->id,
+                'is_active' => true,
+            ])
+            ->assertSessionHasErrors('import_email_account_id');
+
+        expect($account->refresh()->client_profile_id)->toBe($other->id);
+    });
 });

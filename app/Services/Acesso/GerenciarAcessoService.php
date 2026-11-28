@@ -4,6 +4,7 @@ namespace App\Services\Acesso;
 
 use App\Models\Acesso\UserAccessLog;
 use App\Models\Users\User;
+use App\src\User\StatusUser;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -31,7 +32,7 @@ class GerenciarAcessoService
                     'email' => $email,
                     'password' => Hash::make($password),
                     'role_id' => $roleId,
-                    'status' => '1',
+                    'status' => StatusUser::$ATIVO,
                     'email_verified_at' => now(),
                 ]);
             } else {
@@ -67,7 +68,7 @@ class GerenciarAcessoService
      */
     public function bloquear(User $user, string $notes = ''): void
     {
-        $user->update(['status' => '0']);
+        $user->update(['status' => StatusUser::$BLOQUEADO]);
 
         UserAccessLog::record(
             userId: $user->id,
@@ -84,7 +85,7 @@ class GerenciarAcessoService
      */
     public function liberar(User $user, string $notes = ''): void
     {
-        $user->update(['status' => '1']);
+        $user->update(['status' => StatusUser::$ATIVO]);
 
         UserAccessLog::record(
             userId: $user->id,

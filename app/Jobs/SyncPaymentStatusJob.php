@@ -6,18 +6,28 @@ use App\Exceptions\Payments\PaymentProviderException;
 use App\Models\Pagamento\PaymentSlip;
 use App\Services\Pagamento\PaymentAlertService;
 use App\Services\Pagamento\SyncPaymentSlipService;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Log;
 
-class SyncPaymentStatusJob implements ShouldQueue
+class SyncPaymentStatusJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
+
+    // A rotina redespacha a cada poucos minutos: com o worker atrasado, sem isso a fila
+    // acumulava o mesmo job várias vezes (e consultas repetidas ao Mercado Pago).
+    public int $uniqueFor = 240;
 
     public function __construct(
         public readonly int $paymentId,
     ) {}
+
+    public function uniqueId(): string
+    {
+        return (string) $this->paymentId;
+    }
 
     public function handle(SyncPaymentSlipService $service, ?PaymentAlertService $alerts = null): void
     {

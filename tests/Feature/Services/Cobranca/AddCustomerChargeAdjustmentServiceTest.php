@@ -57,4 +57,36 @@ describe('AddCustomerChargeAdjustmentService', function () {
         expect((float) $result->final_amount)->toBe(320.0)
             ->and($charge->paymentSlips()->count())->toBe(0);
     });
+
+    it('refuses to adjust a paid or cancelled charge', function (string $status) {
+        $charge = CustomerCharge::factory()->create(['status' => $status, 'original_amount' => 300, 'final_amount' => 300]);
+
+        expect(fn () => app(AddCustomerChargeAdjustmentService::class)
+            ->handle($charge, ['type' => 'addition', 'amount' => 10], auth()->id()))
+            ->toThrow(InvalidArgumentException::class);
+
+        expect((float) $charge->refresh()->final_amount)->toBe(300.0)
+            ->and($charge->adjustments()->count())->toBe(0);
+    })->with(['paid', 'cancelled']);
+
+    it('refuses a discount that zeroes an open charge', function () {
+        $charge = CustomerCharge::factory()->create(['status' => 'open', 'original_amount' => 100, 'discount_amount' => 0, 'final_amount' => 100]);
+
+        expect(fn () => app(AddCustomerChargeAdjustmentService::class)
+            ->handle($charge, ['type' => 'discount', 'amount' => 100], auth()->id()))
+            ->toThrow(InvalidArgumentException::class, 'cancele a cobrança');
+    });
+
+    it('records the adjustment in the charge history', function () {
+        $charge = CustomerCharge::factory()->create(['status' => 'draft', 'original_amount' => 200, 'discount_amount' => 0, 'final_amount' => 200]);
+
+        app(AddCustomerChargeAdjustmentService::class)
+            ->handle($charge, ['type' => 'addition', 'amount' => 15.5, 'description' => 'Multa'], auth()->id());
+
+        $history = $charge->histories()->first();
+
+        expect($history->action)->toBe('addition_added')
+            ->and($history->description)->toContain('R$ 15,50')
+            ->and($history->description)->toContain('R$ 215,50');
+    });
 });

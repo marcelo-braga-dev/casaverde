@@ -233,6 +233,33 @@ class ImportAutomaticConcessionaireBillService
 
             // Passo 5: Persistir fatura no banco
             $stepFailed = 'store';
+
+            // Reenvio (ou segunda via) de uma fatura já aprovada: sobrescrever devolvia a
+            // fatura para revisão e deixava a cobrança já emitida divergente dos dados novos.
+            $approvedBill = ConcessionaireBill::query()
+                ->where('client_profile_id', $clientProfile->id)
+                ->where('unidade_consumidora', $parsed['unidade_consumidora'])
+                ->where('reference_label', $parsed['reference_label'])
+                ->where('review_status', 'approved')
+                ->first();
+
+            if ($approvedBill) {
+                Storage::disk('local')->delete($storedPath);
+
+                $log->update([
+                    'concessionaire_bill_id' => $approvedBill->id,
+                    'status' => 'skipped',
+                    'error_message' => "A fatura {$parsed['reference_label']} desta UC já foi aprovada (#{$approvedBill->id}); o novo envio foi ignorado.",
+                    'step_failed' => null,
+                    'duration_ms' => (int) (now()->getPreciseTimestamp(3) - $startMs),
+                    'processed_at' => now(),
+                ]);
+
+                $result['skipped']++;
+
+                return;
+            }
+
             $consumerUnit = $this->consumerUnitResolver->handle($clientProfile, $parsed['unidade_consumidora']);
 
             $bill = DB::transaction(function () use ($clientProfile, $consumerUnit, $storedPath, $attachment, $rawText, $parsed, $setting) {

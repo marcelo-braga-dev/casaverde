@@ -279,4 +279,31 @@ describe('ImportAutomaticConcessionaireBillService', function () {
             ->and(ConcessionaireBill::where('client_profile_id', $otherClient->id)->count())->toBe(1);
     });
 
+    it('ignores a resent copy of a bill that was already approved', function () {
+        $this->mock(ImapConcessionaireFetcherService::class, function ($mock) {
+            $mock->shouldReceive('fetchMessages')->andReturn([fakeMessageWithAttachment()]);
+        });
+
+        $service = app(ImportAutomaticConcessionaireBillService::class);
+        $service->handle($this->clientProfile, $this->setting);
+
+        $bill = ConcessionaireBill::sole();
+        $bill->update(['review_status' => 'approved', 'valor_total' => 123.45]);
+
+        $this->mock(ImapConcessionaireFetcherService::class, function ($mock) {
+            $mock->shouldReceive('fetchMessages')->andReturn([fakeMessageWithAttachment([
+                'uid' => 'uid-2',
+                'message_id' => 'msg-2',
+                'attachments' => [['filename' => 'segunda-via.pdf', 'content' => 'other-pdf-bytes']],
+            ])]);
+        });
+
+        $result = app(ImportAutomaticConcessionaireBillService::class)->handle($this->clientProfile, $this->setting);
+
+        expect($result['skipped'])->toBe(1)
+            ->and($result['imported'])->toBe(0)
+            ->and($bill->refresh()->review_status)->toBe('approved')
+            ->and((float) $bill->valor_total)->toBe(123.45)
+            ->and(ImportedConcessionaireEmail::where('message_uid', 'uid-2')->value('status'))->toBe('skipped');
+    });
 });

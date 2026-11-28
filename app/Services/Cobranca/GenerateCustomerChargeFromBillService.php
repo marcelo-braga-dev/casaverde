@@ -23,16 +23,20 @@ class GenerateCustomerChargeFromBillService
             throw new InvalidArgumentException('A cobrança só pode ser gerada a partir de uma fatura aprovada.');
         }
 
-        $hasActiveCharge = CustomerCharge::query()
-            ->where('concessionaire_bill_id', $bill->id)
-            ->where('status', '!=', 'cancelled')
-            ->exists();
-
-        if ($hasActiveCharge) {
-            throw new InvalidArgumentException('Já existe cobrança gerada para esta fatura.');
-        }
-
         return DB::transaction(function () use ($bill, $dueDate) {
+            // Trava a fatura: a aprovação (dois cliques) e a rotina horária chegavam juntas
+            // aqui, passavam ambas pela checagem e geravam duas cobranças para a mesma fatura.
+            ConcessionaireBill::query()->whereKey($bill->id)->lockForUpdate()->first();
+
+            $hasActiveCharge = CustomerCharge::query()
+                ->where('concessionaire_bill_id', $bill->id)
+                ->where('status', '!=', CustomerChargeStatus::CANCELLED->value)
+                ->exists();
+
+            if ($hasActiveCharge) {
+                throw new InvalidArgumentException('Já existe cobrança gerada para esta fatura.');
+            }
+
             $bill->loadMissing([
                 'clientProfile.platformUser',
                 'usina',

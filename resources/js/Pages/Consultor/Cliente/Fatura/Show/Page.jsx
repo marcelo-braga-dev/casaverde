@@ -158,7 +158,7 @@ const BreakdownTable = ({ title, description, items, kwhTotal, amountTotal, show
 );
 
 /* ─── Page ────────────────────────────────────────────────────────────── */
-const Page = ({ bill, suggestedUsinaId, energyBreakdown, usinas = [], consumerUnits = [] }) => {
+const Page = ({ bill, activeCharge = null, suggestedUsinaId, energyBreakdown, usinas = [], consumerUnits = [] }) => {
     const brandName = useBrandName();
     const { flash } = usePage().props;
     const [tab, setTab] = useState("dados");
@@ -573,9 +573,14 @@ const Page = ({ bill, suggestedUsinaId, energyBreakdown, usinas = [], consumerUn
                                                 </span>
                                             </Tooltip>
                                         )}
-                                        {bill.review_status === "approved" && (
+                                        {bill.review_status === "approved" && !activeCharge && (
                                             <Button variant="contained" startIcon={<IconWallet size={18} />} color="warning" onClick={() => router.post(route("admin.financeiro.cobrancas.generate-from-bill", bill.id))} sx={{ fontWeight: 700 }}>
                                                 Gerar Cobrança
+                                            </Button>
+                                        )}
+                                        {activeCharge && (
+                                            <Button variant="contained" startIcon={<IconWallet size={18} />} href={route("admin.financeiro.cobrancas.show", activeCharge.id)} sx={{ fontWeight: 700 }}>
+                                                Ver cobrança #{activeCharge.id}
                                             </Button>
                                         )}
                                         <Button href={route("consultor.cliente.faturas.pdf", bill.id)} target="_blank" variant="outlined" startIcon={<IconExternalLink size={18} />}>
@@ -590,6 +595,11 @@ const Page = ({ bill, suggestedUsinaId, energyBreakdown, usinas = [], consumerUn
                                 {/* TAB: Edição Manual */}
                                 <TabPanel value="edicao" sx={{ p: 2.5 }}>
                                     <SectionHeader icon={<IconPencil size={18} color="#fff" />} label="Correção Manual dos Dados" gradient="var(--cv-gradient-primary)" />
+                                    {activeCharge && (
+                                        <Alert severity="info" sx={{ borderRadius: 2, mb: 2 }}>
+                                            Esta fatura já gerou a cobrança #{activeCharge.id}. Para corrigir os dados, cancele a cobrança antes: uma nova é gerada com os dados corrigidos.
+                                        </Alert>
+                                    )}
                                     <form onSubmit={submit}>
                                         <Stack spacing={2}>
                                             <TextField fullWidth label="Nome do titular" value={data.nome} error={Boolean(errors.nome)} helperText={errors.nome} onChange={(e) => setData("nome", e.target.value)} size="small" />
@@ -683,7 +693,7 @@ const Page = ({ bill, suggestedUsinaId, energyBreakdown, usinas = [], consumerUn
 
                                             <TextField fullWidth multiline rows={4} label="Observações da revisão" value={data.review_notes} error={Boolean(errors.review_notes)} helperText={errors.review_notes} onChange={(e) => setData("review_notes", e.target.value)} size="small" />
 
-                                            <Button fullWidth type="submit" variant="contained" disabled={processing || !hasUnsavedChanges} startIcon={<IconDeviceFloppy size={18} />} sx={{ fontWeight: 700, py: 1.2 }}>
+                                            <Button fullWidth type="submit" variant="contained" disabled={processing || !hasUnsavedChanges || Boolean(activeCharge)} startIcon={<IconDeviceFloppy size={18} />} sx={{ fontWeight: 700, py: 1.2 }}>
                                                 {processing ? "Salvando..." : "Salvar Correções"}
                                             </Button>
                                             {bill.review_status !== "approved" && (

@@ -14,6 +14,7 @@ use App\Services\Proposta\GenerateCommercialProposalPdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use InvalidArgumentException;
 
 class ClientProposalController extends Controller
 {
@@ -69,7 +70,11 @@ class ClientProposalController extends Controller
     ) {
         $this->authorize('create', CommercialProposal::class);
 
-        $result = $service->handle($request->validated());
+        try {
+            $result = $service->handle($request->validated());
+        } catch (InvalidArgumentException $e) {
+            return back()->withInput()->withErrors(['client_profile_id' => $e->getMessage()]);
+        }
 
         return redirect()
             ->route('consultor.propostas.cliente.show', $result['proposal']->id)

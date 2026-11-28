@@ -63,6 +63,8 @@ ADMIN = 1 | CONSULTOR = 2 | PRODUTOR = 3 | CLIENTE = 4
 
 `RoleUser` tem helpers: `nameById()`, `idByName()`, `ids()`, `names()`.
 
+`users.status`: `'1'` ativo, `'0'` bloqueado (`App\src\User\StatusUser::$ATIVO/$BLOQUEADO`; `User::isBlocked()`). Todas as rotas autenticadas passam pelo middleware `role:` (inclusive perfil/suporte), que desloga o bloqueado.
+
 Redirecionamento pós-login (`app/Http/Middleware/RedirectUserByRole.php`):
 - `admin` → `admin.dashboard`
 - `consultor` → `consultor.dashboard`
@@ -102,15 +104,17 @@ Redirecionamento pós-login (`app/Http/Middleware/RedirectUserByRole.php`):
 - Código da UC (`uc_code`) é normalizado para apenas dígitos no evento `saving`.
 - Combinação `uc_code + concessionaria_id` é única — não criar UCs duplicadas.
 - `ConcessionaireBill` referencia `consumer_unit_id` para associar faturas à UC correta.
-- Revisão de fatura: `pending_review` → `approved` (botão "Aprovar"); a aprovação já gera a cobrança **aberta** (`GenerateCustomerChargeFromBillService`). Ela só nasce em rascunho com valor zerado ou com o vencimento da fatura já passado sem nova data (`charge_due_date` na aprovação individual ou em lote). O formulário de correção nunca altera o status. `reviewed` foi extinto (migration `2026_11_16_130000`); `corrected` existe só no legado de 05–07/2026.
+- Revisão de fatura: `pending_review` → `approved` (botão "Aprovar"); a aprovação já gera a cobrança **aberta** (`GenerateCustomerChargeFromBillService`, que trava a fatura para não gerar duas). Ela só nasce em rascunho com valor zerado ou com o vencimento da fatura já passado sem nova data (`charge_due_date` na aprovação individual ou em lote). O formulário de correção nunca altera o status e é recusado enquanto a fatura tiver cobrança não cancelada (cancelar a cobrança → corrigir → a rotina horária gera a nova).
+- Reimportação: e-mail com a mesma UC + referência de uma fatura já **aprovada** é ignorado (`skipped`); upload manual duplicado é recusado com mensagem. Excluir fatura (`DeleteConcessionaireBillService`) cancela antes o boleto/Pix ativo no Mercado Pago e é recusado com cobrança paga. `reviewed` foi extinto (migration `2026_11_16_130000`); `corrected` existe só no legado de 05–07/2026.
 - Aprovação (individual ou em lote na lista `admin.relatorios.faturas`) passa por `ApproveConcessionaireBillService::blockers()`: campos obrigatórios, consumo injetado diferente de zero (base da cobrança) e nenhuma pendência `error`/`critical` em aberto.
 - Abrir cobrança (`ApproveCustomerChargeService`) recusa valor zerado e vencimento passado; em lote (`financeiro.cobrancas.open-batch`) o novo vencimento só substitui o das cobranças já vencidas.
 
 ### ClientUsinaLink
 - Vincula `ClientProfile` ↔ `UsinaSolar`, opcionalmente via `ConsumerUnit`.
 - Campos: `allocated_energy_kwh`, `discount_percentage`, `consumption_percentage`.
-- Se `consumer_unit_id` informado: encerra apenas o vínculo ativo da mesma UC+usina (uma UC pode ter múltiplos vínculos ativos com usinas diferentes simultaneamente).
+- Se `consumer_unit_id` informado (precisa ser UC do próprio cliente): encerra apenas o vínculo ativo da mesma UC+usina (uma UC pode ter múltiplos vínculos ativos com usinas diferentes simultaneamente; soma ≤ 100%).
 - Sem `consumer_unit_id`: encerra todos os vínculos ativos do cliente (comportamento legado).
+- `AttachClientToUsinaService` grava `allocated_energy_kwh` = consumo previsto da UC × `consumption_percentage` e recalcula `energia_alocada_kwh`/`energia_saldo_kwh` das usinas afetadas (`RecalculateUsinaEnergyService`) ao vincular e ao encerrar — é o que alimenta a ocupação nos quadros.
 - Status controlado pelo enum `ClientUsinaLinkStatus`; `scopeActive()` filtra por `is_active=true` e status `Active`.
 
 ### Produtor
@@ -119,13 +123,15 @@ Redirecionamento pós-login (`app/Http/Middleware/RedirectUserByRole.php`):
 - `ProducerProfile.platform_user_id` = FK para `users` do produtor (quando ativado na plataforma). As colunas antigas `user_id`/`created_by_user_id` não são mais usadas pelo model.
 - Criação inline (proposta de produtor do consultor, `consultor.propostas.produtor.*`): `CreateOrFindProducerProfileService` busca por CPF/CNPJ em `ProducerProfile`; se não existir, cria `UserContact` → `ProducerProfile` (status `prospect`) e a regra de taxa de administração padrão (`default_producer_fee_percentage`).
 - Não duplicar produtor por CPF/CNPJ: buscar primeiro em `ProducerProfile`. (O módulo legado `auth/*` — `ProdutorPropostaRepository` — ainda busca em `UserData` e cria `User`/`UserData`; não replicar esse caminho em código novo.)
-- Ao excluir `ProducerProfile` (soft delete), CPF e CNPJ são zerados no evento `deleting`.
+- Ao excluir `ProducerProfile` (soft delete), CPF e CNPJ são zerados no evento `deleting`. A exclusão (`DeleteProducerProfileService`) é recusada se o produtor tiver usinas e bloqueia o usuário da plataforma.
 - Status (`ProducerProfileStatus`): `lead → prospect → proposta_emitida → em_integracao → ativo`, mais `inativo`/`cancelado`; `status_changed_at` gravado no `saving`. Quadro de Produtores (`consultor.producer.quadro.*`, admin + consultor com escopo de carteira, `MoveProducerProfileStatusService`) mantém `is_active_producer` (true só em `ativo`). Nova proposta só move de `lead`/`prospect` para `proposta_emitida`.
 
 ### Cliente
 - `ClientProfile` armazena CPF/CNPJ diretamente (não via `UserData`).
-- Ao excluir `ClientProfile` (soft delete), CPF e CNPJ são zerados no evento `deleting` — permite recadastro futuro com o mesmo documento.
-- Ativação via convite por email (`ClientActivationInviteMail`).
+- Ao excluir `ClientProfile` (soft delete), CPF e CNPJ são zerados no evento `deleting` — permite recadastro futuro com o mesmo documento. A exclusão (`DeleteClientProfileService`) é recusada com cobrança em andamento (draft/open/overdue), encerra os vínculos com usinas e bloqueia o usuário da plataforma.
+- Ativação via convite por email (`ClientActivationInviteMail`). A emissão do contrato já cria o usuário (senha provisória); o convite assume esse usuário (troca e-mail, nome e senha) em vez de recusar.
+- Proposta comercial (`CreateCommercialProposalService`): cliente novo com CPF/CNPJ passa por `CreateOrFindClientProfileService` (sem duplicar), nasce na carteira de quem emitiu e com contato; cliente de outra carteira é recusado. Contrato (`IssueClientContractService`) só avança o status no funil, nunca regride.
+- Portal do cliente não mostra cobranças em rascunho (`CustomerCharge::scopeVisivelAoCliente`).
 - Status (`ClientProfileStatus`): `prospect → proposta_emitida → contrato_emitido → contrato_assinado → cliente_ativo`, mais `inativo`/`cancelado`. `status_changed_at` é gravado no `saving` do model. `is_active_client` acompanha o status (true só em `contrato_assinado`/`cliente_ativo`) quando movido pelo Quadro de Clientes (`consultor.user.cliente-quadro.*`, admin + consultor com escopo de carteira, `MoveClientProfileStatusService`). Nova proposta só move de `prospect` para `proposta_emitida` — nunca faz o cliente regredir.
 
 ### Consultor
@@ -151,8 +157,7 @@ app/Models/
 ├── Cliente/     ClientProfile, ClientContract, ClientUsinaLink,
 │                ClientDiscountRule, ClientAccessInvite, ConsumerUnit
 ├── Produtor/    ProducerProfile, ProducerLead, ProdutorPropostas,
-│                ProducerAdministrationFeeRules, ProducerAccessInvite,
-│                ProdutorPropostasEnderecos
+│                ProducerAdministrationFeeRules, ProdutorPropostasEnderecos
 ├── Usina/       UsinaSolar, UsinaBlock, UsinaGenerationRecord, Concessionaria, UsinaAddress
 ├── Proposta/    CommercialProposal, ProducerProposal
 ├── Fatura/      ConcessionaireBill, ConcessionaireBillIssue, ImportedConcessionaireEmail,
@@ -209,6 +214,7 @@ Serviços de automação recorrente em `app/Services/Automation/`:
 - `ChargeReminderService` — dispara lembrete de cobrança: pré-vencimento (3 dias antes do `due_date`, uma vez), pós-vencimento (a cada 5 dias enquanto `status=overdue`) e boleto vencido sem substituto (a cada 5 dias, via `PaymentSlipExpiredAlertService`; nesses casos o lembrete de vencida comum não é enviado). Despacha `SendChargeReminderJob`, que delega para `GenerateChargeReminderAlertService` (cria um `OperationalAlert` com link `wa.me` pronto no `payload`, atribuído ao consultor responsável). Controlado pela coluna `customer_charges.reminder_sent_at`.
 - `PaymentAutomationService::expireOverdueSlips()` — marca como `expired` o boleto/Pix cuja data (lida do código de barras) passou, sem cancelar no provider; o slip vencido segue sincronizado por 10 dias.
 - Status de cobrança: `draft → open → paid | overdue | cancelled` (`waiting_payment` foi removido em 2026-11-16: nada gravava esse valor).
+- Ajuste de valor (`AddCustomerChargeAdjustmentService`) é recusado em cobrança paga/cancelada e quando um desconto zeraria cobrança aberta (cancelar em vez disso); fica no histórico. Gerar Pix/boleto recusa valor zerado.
 - Regras de status ficam no model `CustomerCharge` (`isFinal()`, `canReceivePayment()`, `canChangeDueDate()`, `canBeMarkedAsOverdue()`...). Quando o boleto/Pix ativo deixa de ser pagável, use `reopenAfterPaymentEnded()`: volta para `open` ou `overdue` conforme o vencimento — não reimplementar no service.
 - **Não há geração automática de boletos**: o pagamento é sempre gerado manualmente na tela da cobrança (decisão de negócio). O antigo `casaverde:generate-missing-payments`/`GeneratePaymentForChargeJob` foi removido junto com a Cora.
 
@@ -225,6 +231,8 @@ Agendamento (`routes/console.php`, cron com `php83 artisan schedule:run`):
 - Todos os comandos usam `withoutOverlapping()`. Em `DEMO_MODE` só a limpeza de PDFs temporários é agendada.
 
 Comandos manuais (não agendados): `concessionaire-bills:reprocess {--id=}` (reprocessa o parser de faturas já importadas), `usinas:scan-alerts` (alertas de energia por usina), `energy-bills:import`, `demo:visitantes`.
+
+`GenerateChargeFromApprovedBillJob`, `SyncPaymentStatusJob` e `MarkChargeAsOverdueJob` são `ShouldBeUnique` por registro (a rotina redespacha a cada poucos minutos; sem isso a fila acumulava com o worker atrasado).
 
 Worker da fila: serviço systemd `casa-verde-queue` (`/usr/bin/php83 artisan queue:work --tries=3 --max-time=3600`, `Restart=always`), conexão `database`. Após deploy: `php83 artisan queue:restart`.
 
@@ -358,10 +366,10 @@ Quadros kanban (Clientes, Produtores, Usinas, Faturas, Cobranças) usam `Compone
 - Ambiente: SQLite in-memory (`phpunit.xml` define `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`)
 - Rodar com `php83 artisan test` (mesma versão de produção). Exige as dependências de desenvolvimento do Composer — na instância de demonstração elas não estão instaladas.
 - `tests/Pest.php` liga `Http::preventStrayRequests()`: chamada HTTP sem `Http::fake()` falha o teste (nunca sai para o Mercado Pago); helpers `mercadoPagoAccount()` e `mpOrder()` simulam conta e pedido. `phpunit.xml` manda logs para o canal `null`.
-- Cobertura atual: 98 arquivos de teste (Feature + Unit), 635 testes
+- Cobertura atual: 103 arquivos de teste (Feature + Unit), 681 testes
 - CI: `.github/workflows/ci.yml` roda Pint, testes (PHP 8.3) e `npm ci && npm run build` (Node 22) a cada push/PR
 - Áreas cobertas: Auth, Middleware, Dashboard (Admin/Consultor), Services (Cliente, Cobrança, Usina, Fatura, Proposta, Automation), Controllers (ConsumerUnit, ClientUsinaLink, ConcessionariaController, ProducerFeeRule), Policies (UsinaSolar, CustomerCharge, ProducerProfile), Pagamento/Mercado Pago (provider, assinatura e controller de webhook, processamento de webhook, geração/cancelamento/sync de boleto e Pix), IMAP (`ImportAutomaticConcessionaireBillService`, com fetcher/extrator/desbloqueio de PDF mockados), WhatsApp (`WhatsAppLinkService`)
-- Também cobertos: Mercado Pago (provider, vencimento, estorno, webhook com assinatura), ciclo de vida de boletos vencidos, isolamento de acesso por role/carteira (`tests/Feature/Security/`), alertas operacionais, e-mails ao cliente, PDFs temporários por link assinado, portal do cliente (pagamento), modo demonstração e nome da marca (`tests/Feature/Demo/`).
+- Também cobertos: ciclo do cliente (proposta sem duplicar/na carteira, contrato que não regride, convite que assume o usuário do contrato), Mercado Pago (provider, vencimento, estorno, webhook com assinatura), ciclo de vida de boletos vencidos, isolamento de acesso por role/carteira (`tests/Feature/Security/`), alertas operacionais, e-mails ao cliente, PDFs temporários por link assinado, portal do cliente (pagamento), modo demonstração e nome da marca (`tests/Feature/Demo/`).
 - **Áreas sem cobertura**: geração de PDF via snappy (propostas legadas)
 
 Preferir testes de integração com SQLite — sem mocks de DB.
@@ -374,7 +382,6 @@ Preferir testes de integração com SQLite — sem mocks de DB.
 |----------|-------|------|
 | `FormRequest::authorize()` valida role, mas não carteira | Requests de edição usados por consultor | Na edição, checar carteira no `authorize()` (padrão: `StoreClientProfileRequest`) |
 | Models `Produtor`/`Vendedor` (wrappers antigos sobre `users`) | `ProdutorRepository`, `ConsultorRepository` | Trocar por scopes em `User` ao revisar as telas de usuários do admin |
-| Funcionalidades inacabadas | convite de produtor (`ProducerAccessInvite` nunca é criado, sem página de ativação); telas `fatura-import-settings` (só o `update` está ativo) | Concluir ou remover |
 | Status de slip/cobrança como strings soltas (35 restantes em `Services/Pagamento`) | `app/Services/Pagamento/**` | Grupos já centralizados (`PaymentSlip::active()`, `CustomerChargeStatus::finalValues()/payableValues()`); trocar o restante pelos enums ao mexer em cada service |
 | Instanciação direta (`new XService`/`new XRepository`) | ocorrências em `app/` (ex.: `Admin/Config/ConfigController.php`) | Injetar via construtor |
 | Models legados na raiz | `app/Models/{BaseModel,Concessionarias,Config}.php` | Migrar usos para os models de domínio e remover |

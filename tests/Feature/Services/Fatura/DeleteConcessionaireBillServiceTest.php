@@ -1,11 +1,14 @@
 <?php
 
 use App\Models\Alert\OperationalAlert;
+use App\Models\Cobranca\CustomerCharge;
 use App\Models\Fatura\ConcessionaireBill;
 use App\Models\Fatura\ImportedConcessionaireEmail;
 use App\Models\Importacao\ClientEmailImportSetting;
+use App\Models\Pagamento\PaymentSlip;
 use App\Models\Users\User;
 use App\Services\Fatura\DeleteConcessionaireBillService;
+use Illuminate\Support\Facades\Http;
 
 describe('DeleteConcessionaireBillService', function () {
 
@@ -85,5 +88,44 @@ describe('DeleteConcessionaireBillService', function () {
             ->exists();
 
         expect($alreadyImported)->toBeFalse();
+    });
+
+    it('cancels the active slip at the provider before deleting the bill', function () {
+        Http::fake([
+            'mp.test/v1/orders/ord-1/cancel' => Http::response(mpOrder('ord-1', 'canceled'), 200),
+        ]);
+
+        $bill = ConcessionaireBill::factory()->create(['review_status' => 'approved']);
+        $charge = CustomerCharge::factory()->create(['concessionaire_bill_id' => $bill->id, 'status' => 'open']);
+        PaymentSlip::factory()->create([
+            'customer_charge_id' => $charge->id,
+            'payment_provider_account_id' => mercadoPagoAccount()->id,
+            'provider_payment_id' => 'ord-1',
+            'status' => 'generated',
+        ]);
+
+        $this->service->handle($bill);
+
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'orders/ord-1/cancel'));
+        expect(ConcessionaireBill::find($bill->id))->toBeNull();
+    });
+
+    it('keeps the bill when the provider refuses to cancel the active slip', function () {
+        Http::fake([
+            'mp.test/v1/orders/ord-2/cancel' => Http::response(['message' => 'erro'], 400),
+            'mp.test/v1/orders/ord-2' => Http::response(mpOrder('ord-2', 'action_required'), 200),
+        ]);
+
+        $bill = ConcessionaireBill::factory()->create(['review_status' => 'approved']);
+        $charge = CustomerCharge::factory()->create(['concessionaire_bill_id' => $bill->id, 'status' => 'open']);
+        PaymentSlip::factory()->create([
+            'customer_charge_id' => $charge->id,
+            'payment_provider_account_id' => mercadoPagoAccount()->id,
+            'provider_payment_id' => 'ord-2',
+            'status' => 'generated',
+        ]);
+
+        expect(fn () => $this->service->handle($bill))->toThrow(RuntimeException::class);
+        expect(ConcessionaireBill::find($bill->id))->not->toBeNull();
     });
 });

@@ -10,6 +10,7 @@ use App\Models\Support\SupportTicket;
 use App\Services\Support\SupportTicketService;
 use App\src\Roles\RoleUser;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class SupportTicketController extends Controller
@@ -62,8 +63,9 @@ class SupportTicketController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'min:5', 'max:200'],
             'description' => ['required', 'string', 'min:10'],
-            'category' => ['required', 'string'],
-            'priority' => ['nullable', 'string'],
+            // Valor fora do enum ficava gravado e o cast quebrava toda a listagem de chamados.
+            'category' => ['required', Rule::enum(SupportTicketCategory::class)],
+            'priority' => ['nullable', Rule::enum(SupportTicketPriority::class)],
         ], [
             'title.required' => 'O título é obrigatório.',
             'title.min' => 'O título deve ter pelo menos 5 caracteres.',
@@ -119,7 +121,7 @@ class SupportTicketController extends Controller
         $this->authorizeStaff($ticket);
 
         $data = $request->validate([
-            'status' => ['required', 'string'],
+            'status' => ['required', Rule::enum(SupportTicketStatus::class)],
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -162,10 +164,11 @@ class SupportTicketController extends Controller
 
     public function cancel(SupportTicket $ticket)
     {
-        abort_if(
-            $ticket->opened_by_user_id !== auth()->id() && ! in_array(auth()->user()->role_id, [1, 2]),
-            403
-        );
+        // Quem abriu cancela; do staff, só quem atende o chamado (antes qualquer consultor
+        // cancelava qualquer chamado).
+        if ($ticket->opened_by_user_id !== auth()->id()) {
+            $this->authorizeStaff($ticket);
+        }
 
         if ($ticket->isClosed()) {
             return back()->with('error', 'Chamado já está encerrado.');

@@ -99,7 +99,7 @@ class ClienteEconomiaRelatorioService
             ->where('client_profile_id', $clientProfileId)
             ->where('reference_year', $year)
             ->where('reference_month', $month)
-            ->whereIn('status', ['paid', 'open', 'overdue', 'draft'])
+            ->whereIn('status', ['paid', 'open', 'overdue'])
             ->with(['bill.concessionaria'])
             ->first();
 

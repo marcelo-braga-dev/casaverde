@@ -84,4 +84,17 @@ describe('Pagamento da cobrança no portal do cliente', function () {
         $this->get(route('cliente.cobrancas.boleto.pdf', [$foreignCharge, $foreignSlip]))->assertForbidden();
         $this->get(route('cliente.cobrancas.boleto.pdf', [$this->charge, $foreignSlip]))->assertNotFound();
     });
+
+    it('hides draft charges from the client', function () {
+        $this->charge->update(['status' => 'draft']);
+
+        $this->actingAs($this->cliente)
+            ->get(route('cliente.cobrancas.show', $this->charge))
+            ->assertForbidden();
+
+        $this->actingAs($this->cliente)
+            ->get(route('cliente.cobrancas.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('cobrancas.data', 0));
+    });
 });

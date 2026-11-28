@@ -79,6 +79,13 @@ class CustomerCharge extends BaseModel
         return $query->whereRaw('1 = 0');
     }
 
+    // Rascunho ainda está em conferência interna (pode estar zerado ou sem vencimento):
+    // o cliente só vê a cobrança depois de aberta.
+    public function scopeVisivelAoCliente($query)
+    {
+        return $query->where('status', '!=', CustomerChargeStatus::DRAFT->value);
+    }
+
     public function clientProfile()
     {
         return $this->belongsTo(ClientProfile::class);

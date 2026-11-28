@@ -36,7 +36,8 @@ describe('Central do WhatsApp', function () {
                 ->where('queue.0.variables.cliente_nome', 'Helena')
                 ->where('queue.0.variables.mes_referencia', '10/2026')
                 ->has('contacts', 1)
-                ->has('templates', 1));
+                // A migration 2026_10_02 já cria o modelo "enviar_boleto".
+                ->has('templates', 2));
     });
 
     it('preselects the contact passed by a board shortcut', function () {

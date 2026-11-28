@@ -11,8 +11,10 @@ use App\Models\Usina\UsinaSolar;
 use App\Repositories\Cliente\ClientProfileRepository;
 use App\Services\Acesso\GerenciarAcessoService;
 use App\Services\Cliente\CreateOrFindClientProfileService;
+use App\Services\Cliente\DeleteClientProfileService;
 use App\src\Roles\RoleUser;
 use Inertia\Inertia;
+use InvalidArgumentException;
 
 class ClienteController extends Controller
 {
@@ -147,11 +149,15 @@ class ClienteController extends Controller
             ->with('success', 'Cliente atualizado com sucesso.');
     }
 
-    public function destroy(ClientProfile $cliente)
+    public function destroy(ClientProfile $cliente, DeleteClientProfileService $service)
     {
         $this->authorize('delete', $cliente);
 
-        $cliente->delete();
+        try {
+            $service->handle($cliente);
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return redirect()->route('consultor.user.cliente.index')
             ->with([

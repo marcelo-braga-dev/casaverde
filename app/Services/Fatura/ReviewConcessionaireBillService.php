@@ -4,6 +4,7 @@ namespace App\Services\Fatura;
 
 use App\Models\Fatura\ConcessionaireBill;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class ReviewConcessionaireBillService
 {
@@ -13,6 +14,14 @@ class ReviewConcessionaireBillService
 
     public function handle(ConcessionaireBill $bill, array $data): ConcessionaireBill
     {
+        // A cobrança é uma foto da fatura no momento da aprovação: corrigir a fatura depois
+        // deixava os dois divergentes. Cancelada a cobrança, a fatura corrigida gera outra.
+        $charge = $bill->customerCharge()->first();
+
+        if ($charge) {
+            throw new InvalidArgumentException("Esta fatura já gerou a cobrança #{$charge->id}. Para corrigir a fatura, cancele a cobrança antes — uma nova será gerada com os dados corrigidos.");
+        }
+
         return DB::transaction(function () use ($bill, $data) {
             $referenceMonth = $this->nullableInteger($data['reference_month'] ?? null);
             $referenceYear = $this->nullableInteger($data['reference_year'] ?? null);

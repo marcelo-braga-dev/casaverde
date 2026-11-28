@@ -11,8 +11,10 @@ use App\Repositories\Produtor\ProducerProfileRepository;
 use App\Services\Acesso\GerenciarAcessoService;
 use App\Services\Config\SystemSettingService;
 use App\Services\Produtor\CreateOrFindProducerProfileService;
+use App\Services\Produtor\DeleteProducerProfileService;
 use App\src\Roles\RoleUser;
 use Inertia\Inertia;
+use InvalidArgumentException;
 
 class ProducerProfileController extends Controller
 {
@@ -110,11 +112,15 @@ class ProducerProfileController extends Controller
             ->with('success', 'Perfil de produtor atualizado com sucesso.');
     }
 
-    public function destroy(ProducerProfile $producerProfile)
+    public function destroy(ProducerProfile $producerProfile, DeleteProducerProfileService $service)
     {
         $this->authorize('delete', $producerProfile);
 
-        $producerProfile->delete();
+        try {
+            $service->handle($producerProfile);
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return redirect()->route('consultor.producer.profiles.index')
             ->with([

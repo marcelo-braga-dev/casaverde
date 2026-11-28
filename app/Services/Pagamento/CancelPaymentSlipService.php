@@ -4,6 +4,7 @@ namespace App\Services\Pagamento;
 
 use App\Contracts\Payments\PaymentProviderContract;
 use App\Models\Cobranca\CustomerCharge;
+use App\Models\Cobranca\CustomerChargeHistory;
 use App\Models\Pagamento\PaymentSlip;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -48,6 +49,10 @@ class CancelPaymentSlipService
             ]);
 
             $slip->charge?->reopenAfterPaymentEnded();
+
+            if ($slip->charge && $finalStatus === 'cancelled') {
+                CustomerChargeHistory::log($slip->charge, 'payment_cancelled', "Boleto/Pix #{$slip->id} cancelado.");
+            }
 
             return $slip->fresh();
         });

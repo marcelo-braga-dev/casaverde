@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Proposta;
 
 use App\Models\Cliente\ClientProfile;
+use App\Rules\ValidDocument;
 use App\src\Roles\RoleUser;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreCommercialProposalRequest extends FormRequest
 {
@@ -18,9 +20,10 @@ class StoreCommercialProposalRequest extends FormRequest
         return [
             'client_profile_id' => ['nullable', 'integer', 'exists:client_profiles,id'],
 
-            'tipo_pessoa' => ['required', 'string'],
-            'cpf' => ['nullable', 'string'],
-            'cnpj' => ['nullable', 'string'],
+            'tipo_pessoa' => ['required', Rule::in(['pf', 'pj'])],
+            // Cliente novo: documento com dígito errado travava depois a emissão do Pix/boleto.
+            'cpf' => ['nullable', 'string', Rule::when(! $this->filled('client_profile_id'), [new ValidDocument])],
+            'cnpj' => ['nullable', 'string', Rule::when(! $this->filled('client_profile_id'), [new ValidDocument])],
             'nome' => ['nullable', 'string'],
             'razao_social' => ['nullable', 'string'],
             'nome_fantasia' => ['nullable', 'string'],
@@ -39,7 +42,7 @@ class StoreCommercialProposalRequest extends FormRequest
             'address.latitude' => ['nullable', 'numeric'],
             'address.longitude' => ['nullable', 'numeric'],
 
-            'concessionaria_id' => ['required', 'integer'],
+            'concessionaria_id' => ['required', 'integer', 'exists:concessionarias,id'],
             'media_consumo' => ['nullable'],
             'prazo_locacao' => ['nullable'],
             'valor_medio' => ['nullable'],

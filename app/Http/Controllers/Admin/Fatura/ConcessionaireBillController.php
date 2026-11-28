@@ -17,6 +17,7 @@ use App\Services\Fatura\StoreParsedConcessionaireBillService;
 use App\Services\Fatura\SuggestBillUsinaService;
 use App\Services\Fatura\ValidateConcessionaireBillService;
 use Inertia\Inertia;
+use InvalidArgumentException;
 use RuntimeException;
 
 class ConcessionaireBillController extends Controller
@@ -84,6 +85,7 @@ class ConcessionaireBillController extends Controller
 
         return Inertia::render('Consultor/Cliente/Fatura/Show/Page', [
             'bill' => $fatura,
+            'activeCharge' => $fatura->customerCharge()->first(['customer_charges.id', 'customer_charges.status']),
             'emailImportSetting' => $fatura->clientProfile?->emailImportSetting,
 
             'concessionarias' => Concessionaria::query()
@@ -110,7 +112,11 @@ class ConcessionaireBillController extends Controller
         UpdateConcessionaireBillReviewRequest $request,
         ReviewConcessionaireBillService $service
     ) {
-        $service->handle($fatura, $request->validated());
+        try {
+            $service->handle($fatura, $request->validated());
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('consultor.cliente.faturas.show', $fatura->id)

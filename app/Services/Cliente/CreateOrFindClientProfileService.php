@@ -69,7 +69,7 @@ class CreateOrFindClientProfileService
             ]);
 
             $defaultDiscount = (float) app(SystemSettingService::class)
-                ->get('default_discount_percentage');
+                ->get('default_discount_percentage', 20);
 
             app(StoreDiscountRuleService::class)
                 ->handle(

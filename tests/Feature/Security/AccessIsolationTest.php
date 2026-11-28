@@ -3,6 +3,7 @@
 use App\Models\Cliente\ClientProfile;
 use App\Models\Cobranca\CustomerCharge;
 use App\Models\Produtor\ProducerProfile;
+use App\Models\Support\SupportTicket;
 use App\Models\Users\User;
 use App\Services\Pagamento\PaymentSlipExpiredAlertService;
 
@@ -80,6 +81,44 @@ describe('Access isolation between roles and portfolios', function () {
         $this->put(route('admin.operational-alerts.ignore', $alert))->assertForbidden();
 
         expect($charge->fresh()->status)->toBe('draft');
+    });
+
+    it('lets a consultor cancel only the support tickets they handle', function () {
+        $cliente = User::factory()->cliente()->create();
+        $ticket = SupportTicket::create([
+            'title' => 'Boleto não chegou',
+            'description' => 'Não recebi o boleto deste mês.',
+            'category' => 'financeiro',
+            'priority' => 'normal',
+            'status' => 'novo',
+            'opened_by_user_id' => $cliente->id,
+            'consultor_user_id' => $this->otherConsultor->id,
+        ]);
+
+        $this->actingAs($this->consultor)
+            ->post(route('support.tickets.cancel', $ticket))
+            ->assertForbidden();
+
+        expect($ticket->refresh()->status->value)->toBe('novo');
+    });
+
+    it('rejects a support ticket with a priority outside the allowed list', function () {
+        $this->actingAs(User::factory()->cliente()->create())
+            ->post(route('support.tickets.store'), [
+                'title' => 'Problema no acesso',
+                'description' => 'Não consigo ver minhas faturas.',
+                'category' => 'acesso',
+                'priority' => 'urgentissima',
+            ])
+            ->assertSessionHasErrors('priority');
+    });
+
+    it('logs out a blocked user who tries to open the support area', function () {
+        $user = User::factory()->cliente()->create(['status' => '0']);
+
+        $this->actingAs($user)
+            ->get(route('support.tickets.index'))
+            ->assertRedirect(route('login'));
     });
 });
 

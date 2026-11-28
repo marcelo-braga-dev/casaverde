@@ -5,6 +5,7 @@ namespace App\Models\Cliente;
 use App\Models\Endereco\Address;
 use App\Models\Fatura\ConcessionaireBill;
 use App\Models\Usina\Concessionaria;
+use App\Services\Cliente\AttachClientToUsinaService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -36,6 +37,13 @@ class ConsumerUnit extends Model
     {
         static::saving(function (ConsumerUnit $consumerUnit) {
             $consumerUnit->uc_code = static::normalizeCode($consumerUnit->uc_code);
+        });
+
+        // A energia alocada nas usinas é uma fração do consumo previsto da UC.
+        static::updated(function (ConsumerUnit $consumerUnit) {
+            if ($consumerUnit->wasChanged('consumo_previsto_kwh_mes')) {
+                app(AttachClientToUsinaService::class)->refreshConsumerUnit($consumerUnit);
+            }
         });
     }
 

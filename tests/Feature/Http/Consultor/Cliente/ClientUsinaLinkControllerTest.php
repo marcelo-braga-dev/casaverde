@@ -156,4 +156,60 @@ describe('ClientUsinaLinkController', function () {
             ->where('is_active', true)
             ->exists())->toBeTrue();
     });
+
+    it('updates the usina allocated energy from the UC forecast consumption', function () {
+        $this->usinaA->update(['energia_disponivel_kwh' => 2000, 'energia_alocada_kwh' => 0]);
+
+        $this->actingAs($this->admin)
+            ->post(route('consultor.user.cliente.usina.store', $this->client), [
+                'consumer_unit_id' => $this->consumerUnit->id,
+                'usina_id' => $this->usinaA->id,
+                'started_at' => now()->toDateString(),
+                'consumption_percentage' => 60,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $link = ClientUsinaLink::query()->where('consumer_unit_id', $this->consumerUnit->id)->sole();
+
+        expect((float) $link->allocated_energy_kwh)->toBe(300.0)
+            ->and((float) $this->usinaA->refresh()->energia_alocada_kwh)->toBe(300.0)
+            ->and((float) $this->usinaA->energia_saldo_kwh)->toBe(1700.0);
+
+        $this->actingAs($this->admin)
+            ->delete(route('consultor.user.cliente.usina.destroy', [$this->client, $link]))
+            ->assertRedirect();
+
+        expect((float) $this->usinaA->refresh()->energia_alocada_kwh)->toBe(0.0);
+    });
+
+    it('rejects a consumer unit that belongs to another client', function () {
+        $foreignUnit = ConsumerUnit::factory()->create();
+
+        $this->actingAs($this->admin)
+            ->post(route('consultor.user.cliente.usina.store', $this->client), [
+                'consumer_unit_id' => $foreignUnit->id,
+                'usina_id' => $this->usinaA->id,
+                'started_at' => now()->toDateString(),
+                'consumption_percentage' => 100,
+            ])
+            ->assertSessionHasErrors('consumer_unit_id');
+
+        expect(ClientUsinaLink::count())->toBe(0);
+    });
+
+    it('recalculates the allocation when the UC forecast consumption changes', function () {
+        $this->usinaA->update(['energia_disponivel_kwh' => 2000]);
+
+        $this->actingAs($this->admin)
+            ->post(route('consultor.user.cliente.usina.store', $this->client), [
+                'consumer_unit_id' => $this->consumerUnit->id,
+                'usina_id' => $this->usinaA->id,
+                'started_at' => now()->toDateString(),
+                'consumption_percentage' => 50,
+            ]);
+
+        $this->consumerUnit->update(['consumo_previsto_kwh_mes' => 800]);
+
+        expect((float) $this->usinaA->refresh()->energia_alocada_kwh)->toBe(400.0);
+    });
 });

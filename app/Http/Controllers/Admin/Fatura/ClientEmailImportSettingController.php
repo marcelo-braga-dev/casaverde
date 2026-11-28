@@ -3,39 +3,21 @@
 namespace App\Http\Controllers\Admin\Fatura;
 
 use App\Http\Controllers\Controller;
-use App\Models\Cliente\ClientProfile;
 use App\Models\Importacao\ClientEmailImportSetting;
 use App\Models\Importacao\ImportEmailAccount;
-use App\Models\Usina\Concessionaria;
 use App\Services\Config\SystemSettingService;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
+// Configuração da importação de faturas por e-mail de um cliente, salva pela aba
+// Integração da ficha do cliente (consultor.user.cliente.email-import-setting.store).
 class ClientEmailImportSettingController extends Controller
 {
-    public function index()
-    {
-        return Inertia::render('Admin/Fatura/ImportSetting/Index/Page', [
-            'settings' => ClientEmailImportSetting::query()
-                ->with(['clientProfile', 'concessionaria', 'emailAccount'])
-                ->orderByDesc('id')
-                ->paginate(20),
-        ]);
-    }
+    public function __construct(
+        private readonly SystemSettingService $settings,
+    ) {}
 
-    public function create()
-    {
-        return Inertia::render('Admin/Fatura/ImportSetting/Create/Page', [
-            'clients' => ClientProfile::query()->orderByDesc('id')
-                ->get(['id', 'client_code', 'nome', 'razao_social', 'cpf', 'cnpj']),
-            'concessionarias' => Concessionaria::query()->where('status', 'ativo')
-                ->orderBy('nome')->get(['id', 'nome']),
-        ]);
-    }
-
-    /**
-     * Chamado a partir da aba Integração no Show do cliente (consultor.user.cliente.email-import-setting.store).
-     */
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -48,112 +30,59 @@ class ClientEmailImportSettingController extends Controller
             'is_active' => ['required', 'boolean'],
         ]);
 
-        $svc = app(SystemSettingService::class);
-        $clientId = $data['client_profile_id'];
+        $clientId = (int) $data['client_profile_id'];
         $accountId = $data['import_email_account_id'] ?? null;
+        $emailAccount = $accountId ? ImportEmailAccount::find($accountId) : null;
 
-        // Busca a conta de email do pool (para obter o email e preencher imap_email)
-        $emailAccount = $accountId
-            ? ImportEmailAccount::find($accountId)
-            : null;
-
-        // Vincula email do pool ao cliente
-        if ($emailAccount) {
-            $emailAccount->update(['client_profile_id' => $clientId, 'assigned_at' => now()]);
+        // A caixa de outro cliente não pode ser tomada: as faturas dele passariam a ser
+        // importadas para este.
+        if ($emailAccount && $emailAccount->client_profile_id && (int) $emailAccount->client_profile_id !== $clientId) {
+            throw ValidationException::withMessages([
+                'import_email_account_id' => 'Esta caixa de e-mail já está vinculada a outro cliente.',
+            ]);
         }
 
-        $upsert = [
-            'import_email_account_id' => $accountId,
-            'concessionaria_id' => $data['concessionaria_id'] ?? null,
-            'is_active' => (bool) $data['is_active'],
-            'user_id' => auth()->id(),
-            'imap_host' => $svc->get('imap_default_host', 'mail.casaverde.com.br'),
-            'imap_port' => $svc->get('imap_default_port', 993),
-            'imap_encryption' => $svc->get('imap_default_encryption', 'ssl'),
-            // imap_email e imap_password: preenchidos com os dados do pool (NOT NULL no banco legado)
-            // O valor real em tempo de uso vem dos atributos effective_* do model
-            'imap_email' => $emailAccount?->email ?? '',
-            'imap_password' => $emailAccount?->imap_password ?? '',
-            'sender_filter' => $data['sender_filter'] ?? null,
-            'subject_filter' => $data['subject_filter'] ?? null,
-        ];
+        DB::transaction(function () use ($data, $clientId, $accountId, $emailAccount) {
+            $existing = ClientEmailImportSetting::query()->where('client_profile_id', $clientId)->first();
 
-        $pdfPassword = trim((string) ($data['pdf_password'] ?? ''));
-        if ($pdfPassword !== '') {
-            $upsert['pdf_password'] = $pdfPassword;
-        }
-
-        ClientEmailImportSetting::updateOrCreate(
-            ['client_profile_id' => $clientId],
-            $upsert
-        );
-
-        return back()->with('success', 'Configuração de importação salva com sucesso.');
-    }
-
-    public function show(ClientEmailImportSetting $faturaImportSetting)
-    {
-        return Inertia::render('Admin/Fatura/ImportSetting/Show/Page', [
-            'setting' => $faturaImportSetting->load(['clientProfile', 'concessionaria', 'emailAccount']),
-        ]);
-    }
-
-    public function edit(ClientEmailImportSetting $faturaImportSetting)
-    {
-        return Inertia::render('Admin/Fatura/ImportSetting/Edit/Page', [
-            'setting' => $faturaImportSetting->load(['clientProfile', 'concessionaria', 'emailAccount']),
-            'clients' => ClientProfile::query()->orderByDesc('id')
-                ->get(['id', 'client_code', 'nome', 'razao_social', 'cpf', 'cnpj']),
-            'concessionarias' => Concessionaria::query()->where('status', 'ativo')
-                ->orderBy('nome')->get(['id', 'nome']),
-        ]);
-    }
-
-    public function update(Request $request, ClientEmailImportSetting $faturaImportSetting)
-    {
-        $data = $request->validate([
-            'import_email_account_id' => ['nullable', 'integer', 'exists:import_email_accounts,id'],
-            'concessionaria_id' => ['nullable', 'integer', 'exists:concessionarias,id'],
-            'pdf_password' => ['nullable', 'string', 'max:255'],
-            'sender_filter' => ['nullable', 'string', 'max:255'],
-            'subject_filter' => ['nullable', 'string', 'max:255'],
-            'is_active' => ['boolean'],
-        ]);
-
-        $newAccountId = $data['import_email_account_id'] ?? null;
-        $oldAccountId = $faturaImportSetting->import_email_account_id;
-
-        $newEmailAccount = $newAccountId ? ImportEmailAccount::find($newAccountId) : null;
-
-        // Gerencia vínculo no pool quando a conta de email muda
-        if ($newAccountId !== $oldAccountId) {
-            if ($oldAccountId) {
-                ImportEmailAccount::where('id', $oldAccountId)
+            // Ao trocar de caixa, a anterior volta ao pool; antes ficava presa a este cliente.
+            if ($existing?->import_email_account_id && (int) $existing->import_email_account_id !== (int) $accountId) {
+                ImportEmailAccount::query()
+                    ->whereKey($existing->import_email_account_id)
+                    ->where('client_profile_id', $clientId)
                     ->update(['client_profile_id' => null, 'assigned_at' => null]);
             }
-            if ($newEmailAccount) {
-                $newEmailAccount->update([
-                    'client_profile_id' => $faturaImportSetting->client_profile_id,
-                    'assigned_at' => now(),
-                ]);
+
+            if ($emailAccount && (int) $emailAccount->client_profile_id !== $clientId) {
+                $emailAccount->update(['client_profile_id' => $clientId, 'assigned_at' => now()]);
             }
-        }
 
-        // Sincroniza imap_email e imap_password com os dados do pool (campos NOT NULL legados)
-        if ($newEmailAccount) {
-            $data['imap_email'] = $newEmailAccount->email;
-            $data['imap_password'] = $newEmailAccount->imap_password ?? '';
-        }
+            $upsert = [
+                'import_email_account_id' => $accountId,
+                'concessionaria_id' => $data['concessionaria_id'] ?? null,
+                'is_active' => (bool) $data['is_active'],
+                'user_id' => auth()->id(),
+                'imap_host' => $this->settings->get('imap_default_host', $existing?->imap_host ?? ''),
+                'imap_port' => $this->settings->get('imap_default_port', 993),
+                'imap_encryption' => $this->settings->get('imap_default_encryption', 'ssl'),
+                // Colunas NOT NULL legadas: o valor usado de fato vem dos atributos effective_*
+                // do model, que leem a conta do pool.
+                'imap_email' => $emailAccount?->email ?? '',
+                'imap_password' => $emailAccount?->imap_password ?? '',
+                'sender_filter' => $data['sender_filter'] ?? null,
+                'subject_filter' => $data['subject_filter'] ?? null,
+            ];
 
-        $pdfPassword = trim((string) ($data['pdf_password'] ?? ''));
-        if ($pdfPassword === '') {
-            unset($data['pdf_password']);
-        } else {
-            $data['pdf_password'] = $pdfPassword;
-        }
+            // Senha do PDF em branco mantém a atual (o campo nunca volta preenchido na tela).
+            $pdfPassword = trim((string) ($data['pdf_password'] ?? ''));
 
-        $faturaImportSetting->update($data);
+            if ($pdfPassword !== '') {
+                $upsert['pdf_password'] = $pdfPassword;
+            }
 
-        return back()->with('success', 'Configuração atualizada com sucesso.');
+            ClientEmailImportSetting::updateOrCreate(['client_profile_id' => $clientId], $upsert);
+        });
+
+        return back()->with('success', 'Configuração de importação salva com sucesso.');
     }
 }

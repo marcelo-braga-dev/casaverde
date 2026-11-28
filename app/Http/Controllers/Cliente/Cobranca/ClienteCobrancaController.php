@@ -24,6 +24,7 @@ class ClienteCobrancaController extends Controller
         $filters = request()->only(['status', 'year']);
 
         $query = CustomerCharge::query()
+            ->visivelAoCliente()
             ->where('client_profile_id', $profile?->id ?? 0)
             ->orderByDesc('created_at');
 
@@ -48,7 +49,7 @@ class ClienteCobrancaController extends Controller
         $profile = $this->getProfile();
 
         abort_if(
-            $cobranca->client_profile_id !== $profile?->id,
+            $cobranca->client_profile_id !== $profile?->id || $cobranca->isDraft(),
             403,
             'Acesso não autorizado a esta cobrança.'
         );

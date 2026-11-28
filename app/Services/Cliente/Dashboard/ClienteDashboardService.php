@@ -109,6 +109,7 @@ class ClienteDashboardService
     private function getRecentCharges(int $clientProfileId): array
     {
         return CustomerCharge::query()
+            ->visivelAoCliente()
             ->where('client_profile_id', $clientProfileId)
             ->orderByDesc('created_at')
             ->limit(6)

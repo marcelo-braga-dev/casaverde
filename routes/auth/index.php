@@ -12,8 +12,9 @@ Route::middleware(['auth', 'role:admin,consultor'])
         require __DIR__.'/ferramentas/index.php';
     });
 
-// Perfil e chamados são do próprio usuário: abertos a todas as roles.
-Route::middleware(['auth'])
+// Perfil e chamados são do próprio usuário: abertos a todas as roles. O "role" com todas
+// elas está aqui pela checagem de bloqueio, que só o EnsureUserHasRole faz.
+Route::middleware(['auth', 'role:admin,consultor,cliente,produtor'])
     ->prefix('auth')
     ->group(function () {
         require __DIR__.'/suporte/index.php';

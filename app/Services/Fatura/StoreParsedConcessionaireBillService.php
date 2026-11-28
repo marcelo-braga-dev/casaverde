@@ -11,6 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Throwable;
 
 class StoreParsedConcessionaireBillService
@@ -24,19 +25,32 @@ class StoreParsedConcessionaireBillService
 
     public function handle(array $data): ConcessionaireBill
     {
-        return DB::transaction(function () use ($data) {
+        $clientProfileId = (int) $data['client_profile_id'];
+
+        $path = sprintf(
+            'concessionaire-bills/%d/%s/%s.pdf',
+            $clientProfileId,
+            now()->format('Y/m'),
+            (string) Str::uuid()
+        );
+
+        try {
+            return $this->store($data, $clientProfileId, $path);
+        } catch (Throwable $e) {
+            // A transação desfaz o registro, mas não o arquivo gravado no disco.
+            Storage::disk('local')->delete($path);
+
+            throw $e;
+        }
+    }
+
+    private function store(array $data, int $clientProfileId, string $path): ConcessionaireBill
+    {
+        return DB::transaction(function () use ($data, $clientProfileId, $path) {
             /** @var UploadedFile $file */
             $file = $data['pdf'];
 
-            $clientProfileId = (int) $data['client_profile_id'];
             $clientProfile = ClientProfile::findOrFail($clientProfileId);
-
-            $path = sprintf(
-                'concessionaire-bills/%d/%s/%s.pdf',
-                $clientProfileId,
-                now()->format('Y/m'),
-                (string) Str::uuid()
-            );
 
             Storage::disk('local')->put($path, file_get_contents($file->getRealPath()));
 
@@ -134,6 +148,16 @@ class StoreParsedConcessionaireBillService
             if (! $bill->usina_id) {
                 $bill->usina_id = $consumerUnit?->activeUsinaLink?->usina_id
                     ?? $clientProfile->activeUsinaLink?->usina_id;
+            }
+
+            $duplicate = ConcessionaireBill::query()
+                ->where('client_profile_id', $clientProfileId)
+                ->where('unidade_consumidora', $bill->unidade_consumidora)
+                ->where('reference_label', $bill->reference_label)
+                ->first();
+
+            if ($duplicate) {
+                throw new RuntimeException("já existe a fatura #{$duplicate->id} da UC {$bill->unidade_consumidora} referente a {$bill->reference_label}.");
             }
 
             $bill->save();

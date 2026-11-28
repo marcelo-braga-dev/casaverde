@@ -2,6 +2,7 @@
 
 use App\Models\Cliente\ClientDiscountRule;
 use App\Models\Cliente\ClientProfile;
+use App\Models\Cobranca\CustomerCharge;
 use App\Models\Fatura\ConcessionaireBill;
 use App\Models\Usina\Concessionaria;
 use App\Services\Fatura\ReviewConcessionaireBillService;
@@ -131,4 +132,13 @@ describe('ReviewConcessionaireBillService', function () {
         expect((float) $updated->injected_consumption_discount_percent)->toBe(100.0);
     });
 
+    it('refuses to edit a bill that already generated a charge', function () {
+        $bill = ConcessionaireBill::factory()->create(['review_status' => 'approved', 'valor_total' => 300]);
+        CustomerCharge::factory()->create(['concessionaire_bill_id' => $bill->id, 'status' => 'open']);
+
+        expect(fn () => $this->service->handle($bill, ['valor_total' => '999.00']))
+            ->toThrow(InvalidArgumentException::class, 'cancele a cobrança');
+
+        expect((float) $bill->refresh()->valor_total)->toBe(300.0);
+    });
 });

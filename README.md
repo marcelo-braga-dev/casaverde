@@ -116,7 +116,7 @@ Organização por **domínio de negócio**:
 |---------|-------------------|
 | Usuários | `User`, `UserData`, `UserContact`, `UserAddress`, `Roles`; log de acesso `UserAccessLog` |
 | Cliente | `ClientProfile`, `ConsumerUnit`, `ClientContract`, `ClientUsinaLink`, `ClientDiscountRule`, `ClientAccessInvite`, `ClienteProposta` |
-| Produtor | `ProducerProfile`, `ProducerLead`, `ProducerAdministrationFeeRules`, `ProdutorPropostas`, `ProdutorContratos`, `ProducerAccessInvite` |
+| Produtor | `ProducerProfile`, `ProducerLead`, `ProducerAdministrationFeeRules`, `ProdutorPropostas`, `ProdutorContratos` |
 | Usina | `UsinaSolar`, `UsinaBlock`, `UsinaGenerationRecord`, `Concessionaria`, `UsinaAddress` |
 | Propostas | `CommercialProposal` (cliente), `ProducerProposal` (produtor) |
 | Faturas / Importação | `ConcessionaireBill`, `ConcessionaireBillIssue`, `ImportedConcessionaireEmail`, `ImportRun`, `ImportEmailAccount`, `ClientEmailImportSetting`, `InstitutionalEmailAccount` |
@@ -390,7 +390,7 @@ Pendências de lançamento, itens adiados e dívida técnica estão priorizados 
 
 - **Operação:** backup externo do banco e de `storage/app` (com o `APP_KEY` guardado em cofre), monitoramento de erros e disponibilidade.
 - **Produto:** LGPD (política, termos, aceite), portal do produtor mais completo (repasses, contratos), trilha de auditoria além das cobranças, 2FA para admins.
-- **Código:** concluir ou remover convite de produtor e telas `fatura-import-settings`; migrar e remover o módulo legado `auth/*`; dividir services/telas grandes; injetar dependências em vez de `new`; testes de PDF; reduzir o bundle do frontend.
+- **Código:** migrar e remover o módulo legado `auth/*`; dividir services/telas grandes; injetar dependências em vez de `new`; testes de PDF; reduzir o bundle do frontend.
 
 ---
 

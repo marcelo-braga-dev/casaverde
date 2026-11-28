@@ -6,6 +6,7 @@ use App\Models\Cliente\ClientUsinaLink;
 use App\src\Roles\RoleUser;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AttachClientToUsinaRequest extends FormRequest
 {
@@ -17,8 +18,13 @@ class AttachClientToUsinaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'consumer_unit_id' => ['nullable', 'integer', 'exists:consumer_units,id'],
-            'usina_id' => ['required', 'integer', 'exists:usina_solars,id'],
+            // A UC precisa ser do cliente da rota: antes qualquer UC do sistema era aceita.
+            'consumer_unit_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('consumer_units', 'id')->where('client_profile_id', $this->route('clientProfile')?->id),
+            ],
+            'usina_id' => ['required', 'integer', Rule::exists('usina_solars', 'id')->whereNull('deleted_at')],
             'started_at' => ['required', 'date'],
             'notes' => ['nullable', 'string'],
             'consumption_percentage' => ['required', 'numeric', 'min:0.01', 'max:100'],

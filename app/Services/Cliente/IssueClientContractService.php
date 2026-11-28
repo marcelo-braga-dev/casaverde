@@ -2,12 +2,13 @@
 
 namespace App\Services\Cliente;
 
+use App\Enums\Cliente\ClientProfileStatus;
 use App\Models\Cliente\ClientContract;
+use App\Models\Cliente\ClientProfile;
 use App\Models\Endereco\Address;
 use App\Models\Proposta\CommercialProposal;
 use App\Models\Users\User;
 use App\Models\Users\UserData;
-use App\Enums\Cliente\ClientProfileStatus;
 use App\src\Roles\RoleUser;
 use App\src\User\StatusUser;
 use Illuminate\Support\Facades\DB;
@@ -89,15 +90,7 @@ class IssueClientContractService
                 ]
             );
 
-            $clientProfile->update(['status' => ClientProfileStatus::ContractIssued->value]);
-
-            if (in_array($contract->status, ['signed', 'active'], true)) {
-                $clientProfile->update([
-                    'status' => ClientProfileStatus::ContractSigned->value,
-                    'is_active_client' => true,
-                    'activated_at' => now(),
-                ]);
-            }
+            $this->advanceClientStatus($clientProfile, in_array($contract->status, ['signed', 'active'], true));
 
             return [
                 'contract' => $contract->load(['clientProfile', 'proposal.address', 'user.userData.address']),
@@ -105,6 +98,34 @@ class IssueClientContractService
                 'temporary_password' => $temporaryPassword,
             ];
         });
+    }
+
+    // Só avança no funil: editar o contrato de um cliente já ativo o devolvia para
+    // "contrato emitido" (com is_active_client ainda verdadeiro).
+    private function advanceClientStatus(ClientProfile $clientProfile, bool $signed): void
+    {
+        $funnel = [
+            ClientProfileStatus::Prospect->value,
+            ClientProfileStatus::ProposalIssued->value,
+            ClientProfileStatus::ContractIssued->value,
+            ClientProfileStatus::ContractSigned->value,
+            ClientProfileStatus::ActiveClient->value,
+        ];
+
+        $target = $signed ? ClientProfileStatus::ContractSigned : ClientProfileStatus::ContractIssued;
+        $current = $clientProfile->status instanceof ClientProfileStatus ? $clientProfile->status->value : (string) $clientProfile->status;
+        $currentRank = array_search($current, $funnel, true);
+
+        // Inativo/cancelado com novo contrato volta ao funil.
+        if ($currentRank !== false && $currentRank >= array_search($target->value, $funnel, true)) {
+            return;
+        }
+
+        $clientProfile->update(array_filter([
+            'status' => $target->value,
+            'is_active_client' => $signed ?: null,
+            'activated_at' => $signed ? ($clientProfile->activated_at ?? now()) : null,
+        ], fn ($value) => $value !== null));
     }
 
     private function createOrUpdateProposalAddress(CommercialProposal $proposal, array $addressData): ?Address

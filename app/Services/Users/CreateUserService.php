@@ -5,6 +5,7 @@ namespace App\Services\Users;
 use App\DTOs\Endereco\CreateEnderecoUsuarioDTO;
 use App\Models\Users\User;
 use App\Models\Users\UserAddress;
+use App\src\User\StatusUser;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -25,7 +26,7 @@ class CreateUserService
                 'email' => $produtor['email'] ?? null,
                 'role_id' => $role,
                 'consultor_id' => $vendedor,
-                'status' => 1,
+                'status' => StatusUser::$ATIVO,
                 'password' => Hash::make($senha ?: uniqid('usr_', true)),
             ]);
         } catch (QueryException $exception) {

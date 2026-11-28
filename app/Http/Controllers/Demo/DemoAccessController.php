@@ -61,13 +61,13 @@ class DemoAccessController extends Controller
                     Http::withToken($chave)
                         ->timeout(8)
                         ->post(rtrim((string) config('demo.rexar_api_url'), '/').'/api/demo-lead', [
-                            'nome'         => $data['name'],
-                            'empresa'      => $data['company'] ?? null,
-                            'email'        => $data['email'] ?? null,
-                            'telefone'     => $data['phone'] ?? null,
-                            'produto'      => 'gd-solar-erp',
-                            'utm_source'   => $data['utm_source'] ?? null,
-                            'utm_medium'   => $data['utm_medium'] ?? null,
+                            'nome' => $data['name'],
+                            'empresa' => $data['company'] ?? null,
+                            'email' => $data['email'] ?? null,
+                            'telefone' => $data['phone'] ?? null,
+                            'produto' => 'gd-solar-erp',
+                            'utm_source' => $data['utm_source'] ?? null,
+                            'utm_medium' => $data['utm_medium'] ?? null,
                             'utm_campaign' => $data['utm_campaign'] ?? null,
                         ]);
                 } catch (Throwable) {
