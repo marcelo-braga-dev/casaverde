@@ -98,7 +98,8 @@ function DraggableItem({ item, statusKey, stage, onClick, children }) {
 }
 
 /**
- * Quadro kanban com arrastar e soltar, menu de ações por cartão, colunas recolhíveis,
+ * Quadro kanban com arrastar e soltar, menu de ações por cartão, colunas recolhíveis (as vazias
+ * começam fechadas e continuam aceitando cartões arrastados),
  * atualização otimista e confirmação opcional antes de mover.
  *
  * - renderCard(item, stage, { dragging, onMenu }) desenha o cartão (KanbanCard).
@@ -134,6 +135,8 @@ export default function KanbanBoard({
     const [values, setValues] = useState({});
     const [menu, setMenu] = useState(null);
     const [collapsed, setCollapsed] = useState(() => readCollapsed(storageKey, stages));
+    // Colunas vazias começam sempre fechadas; as que a pessoa abrir ficam abertas até sair da tela.
+    const [openedEmpty, setOpenedEmpty] = useState([]);
     const boardRef = useRef(null);
     const boardHeight = useViewportFill(boardRef);
 
@@ -218,7 +221,14 @@ export default function KanbanBoard({
         if (item) requestMove(item, over.id);
     };
 
+    const isEmpty = (value) => (byStage[value]?.length ?? 0) === 0;
+    const isCollapsed = (value) => (isEmpty(value) ? !openedEmpty.includes(value) : collapsed.includes(value));
+
     const toggleCollapsed = (value) => {
+        if (isEmpty(value)) {
+            setOpenedEmpty((current) => (current.includes(value) ? current.filter((entry) => entry !== value) : [...current, value]));
+            return;
+        }
         const next = collapsed.includes(value) ? collapsed.filter((entry) => entry !== value) : [...collapsed, value];
         setCollapsed(next);
         writeCollapsed(storageKey, next);
@@ -256,7 +266,7 @@ export default function KanbanBoard({
                             stage={stage}
                             items={byStage[stage.value]}
                             summary={columnSummary?.(byStage[stage.value], stage)}
-                            collapsed={collapsed.includes(stage.value)}
+                            collapsed={isCollapsed(stage.value)}
                             disabled={Boolean(activeItem) && activeItem[statusKey] !== stage.value && !allowed(activeItem, stage.value)}
                             onToggle={() => toggleCollapsed(stage.value)}
                             emptyText={emptyText}
