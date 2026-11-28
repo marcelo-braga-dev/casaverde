@@ -455,7 +455,7 @@ npm run dev
 php83 artisan serve
 ```
 
-Deploy em produção e checklist operacional: `LANCAMENTO.md`. Mercado Pago: `MERCADO_PAGO.md`. Demonstração: `DEMO.md`.
+Deploy em produção e checklist operacional: `LANCAMENTO.md` (pendências da 1.0.0 em `REVISAO_1.0.0.md`). Mercado Pago: `MERCADO_PAGO.md`. Demonstração: `DEMO.md`.
 
 ## Mapa da documentação
 
@@ -466,6 +466,7 @@ Deploy em produção e checklist operacional: `LANCAMENTO.md`. Mercado Pago: `ME
 | `MERCADO_PAGO.md` | Credenciais, webhook e regras operacionais de pagamento | Viva |
 | `DEMO.md` | Instância de demonstração (`DEMO_MODE`) | Viva |
 | `LANCAMENTO.md` | Prontidão para lançamento e checklist de deploy | Viva |
+| `REVISAO_1.0.0.md` | Revisão pré-1.0.0: o que foi corrigido, decisão pendente, recomendações e deploy | Viva |
 | `GD_SOLAR_ERP_RELATORIO_VENDAS.md` | Material de vendas B2B do produto (GD Solar ERP) | Viva |
 | `docs/curso/` | Curso "Formação em Energia por Assinatura" (vendido à parte): plano, 76 roteiros, narração (ElevenLabs), slides, vídeos e backlog do `LAB_MODE`; produção em `docs/curso/05-producao-e-cronograma.md` | Viva |
 | `landpage-wordpress-briefing.md` | Briefing da landing page B2C de um cliente (outro site) | Referência externa |

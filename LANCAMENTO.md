@@ -4,6 +4,7 @@
 > Destinado a: equipe de desenvolvimento e operação (ou agente com acesso ao repositório).
 > Ao concluir um item, marque o checkbox e anote a data/commit.
 > **Atualizado em 2026-10-03:** itens 1, 2, 4 (parte de código), 6, 9, 10, 11 e 17 implementados; 8 já estava coberto; 16 descartado (ver justificativa). Suíte: 561 testes passando. Ao corrigir código, seguir as convenções de `CLAUDE.md`.
+> **Atualizado em 2026-11-28:** revisão pré-1.0.0 em `REVISAO_1.0.0.md` (correções, decisão pendente e recomendações). O convite de produtor (item 11) foi removido.
 > **Atualizado em 2026-10-29:** itens 4 e 5 conferidos no servidor de produção (`/www/wwwroot/casa_verde/crm`): `.env` com os valores de produção, cron `php83 artisan schedule:run` e worker `casa-verde-queue` ativos. **Todos os bloqueadores estão resolvidos.** Atenção: a produção está no commit `30b6e0d` (2026-10-04) e ainda não recebeu os commits seguintes de `main` (Identidade Visual sem "Casa Verde" fixo, correção de três telas com erro 500, modo demonstração) — fazer o deploy pelo checklist do fim deste documento.
 
 ---
@@ -149,7 +150,7 @@ Nenhum bloqueador pendente (4 e 5 concluídos em produção). Itens 3, 7, 12, 13
 
 ### 11. Convite de produtor sem expiração
 
-- [x] Concluído em 2026-10-03 — sem `expires_at` o convite é inválido. Testes: `tests/Unit/Models/ProducerAccessInviteTest.php`.
+- [x] Concluído em 2026-10-03 — sem `expires_at` o convite é inválido. Em 2026-11-28 o convite de produtor foi removido (nunca era criado; produtores recebem acesso pelo admin).
 - **Evidência:** `app/Models/Produtor/ProducerAccessInvite.php:48` — sem `expires_at`, `canBeUsed()` retorna `true` para sempre.
 - **Ação:** tratar ausência de `expires_at` como expirado (ou sempre preencher na criação, como em `ClientAccessInvite`). Observação: o `CLAUDE.md` registra que `ProducerAccessInvite` ainda não é criado em nenhum fluxo — resolver junto com a decisão de concluir/remover esse convite.
 
