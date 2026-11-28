@@ -15,11 +15,11 @@ export default function KanbanColumn({ stage, items, summary, collapsed, onToggl
                 aria-label={`Expandir ${stage.label}`}
                 sx={{
                     width: 56, flexShrink: 0, cursor: 'pointer', borderRadius: 3,
-                opacity: disabled ? 0.4 : 1, transition: 'opacity 150ms',
+                    opacity: disabled ? 0.4 : 1, overflow: 'hidden',
                     border: '1px dashed', borderColor: isOver ? stage.color : 'divider',
                     bgcolor: isOver ? alpha(stage.color, 0.08) : (theme) => alpha(theme.palette.text.primary, 0.025),
                     display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, py: 1.5,
-                    transition: 'background-color 150ms, border-color 150ms',
+                    transition: 'background-color 150ms, border-color 150ms, opacity 150ms',
                     '&:hover': { borderColor: stage.color },
                 }}
             >
@@ -42,7 +42,7 @@ export default function KanbanColumn({ stage, items, summary, collapsed, onToggl
                 display: 'flex', flexDirection: 'column', borderRadius: 3,
                 bgcolor: (theme) => alpha(theme.palette.text.primary, 0.03),
                 border: '1px solid', borderColor: 'divider',
-                maxHeight: { md: 'calc(100vh - 290px - var(--cv-demo-dock, 0px))' }, minHeight: 360,
+                minHeight: 0,
             }}
         >
             <Box sx={{ px: 1.75, pt: 1.5, pb: 1.25 }}>
@@ -79,7 +79,7 @@ export default function KanbanColumn({ stage, items, summary, collapsed, onToggl
             <Box
                 ref={setNodeRef}
                 sx={{
-                    flex: 1, overflowY: 'auto', px: 1.25, pb: 1.25, pt: 0.25,
+                    flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', px: 1.25, pb: 1.25, pt: 0.25,
                     display: 'flex', flexDirection: 'column', gap: 1.25,
                     borderRadius: '0 0 12px 12px',
                     outline: isOver ? `2px dashed ${stage.color}` : '2px dashed transparent',

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import {
     Box,
@@ -35,6 +35,41 @@ function writeCollapsed(key, value) {
     try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignora */ }
 }
 
+const MIN_BOARD_HEIGHT = 380;
+
+// Altura que sobra na janela abaixo do quadro: com ela as colunas rolam por dentro e a barra
+// de rolagem horizontal fica sempre visível. O valor fixo antigo (100vh - 290px) não contava
+// o resumo e os filtros de cada tela e empurrava a barra para fora da tela.
+function useViewportFill(ref) {
+    const [height, setHeight] = useState(null);
+
+    useLayoutEffect(() => {
+        const element = ref.current;
+        if (!element) return undefined;
+
+        const update = () => {
+            const top = element.getBoundingClientRect().top + window.scrollY;
+            const main = element.closest('main');
+            const bottom = main ? parseFloat(window.getComputedStyle(main).paddingBottom) || 0 : 16;
+            const dock = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--cv-demo-dock')) || 0;
+            setHeight(Math.max(MIN_BOARD_HEIGHT, Math.floor(window.innerHeight - top - bottom - dock)));
+        };
+
+        update();
+        // Filtros que quebram linha, avisos e a barra da demonstração mudam o espaço acima.
+        const observer = new ResizeObserver(update);
+        observer.observe(document.body);
+        window.addEventListener('resize', update);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', update);
+        };
+    }, [ref]);
+
+    return height;
+}
+
 function DraggableItem({ item, statusKey, stage, onClick, children }) {
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: item.id, data: { status: item[statusKey] } });
 
@@ -50,6 +85,7 @@ function DraggableItem({ item, statusKey, stage, onClick, children }) {
             } : undefined}
             sx={{
                 cursor: 'grab',
+                flexShrink: 0,
                 opacity: isDragging ? 0.35 : 1,
                 touchAction: 'manipulation',
                 borderRadius: 2.5,
@@ -98,6 +134,8 @@ export default function KanbanBoard({
     const [values, setValues] = useState({});
     const [menu, setMenu] = useState(null);
     const [collapsed, setCollapsed] = useState(() => readCollapsed(storageKey, stages));
+    const boardRef = useRef(null);
+    const boardHeight = useViewportFill(boardRef);
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -199,8 +237,11 @@ export default function KanbanBoard({
                 onDragEnd={handleDragEnd}
             >
                 <Box
+                    ref={boardRef}
                     sx={{
-                        display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1.5, alignItems: 'stretch',
+                        display: 'flex', gap: 1.5, overflowX: 'auto', overflowY: 'hidden', pb: 1.5, alignItems: 'stretch',
+                        height: boardHeight ?? `calc(100vh - 290px - var(--cv-demo-dock, 0px))`,
+                        minHeight: MIN_BOARD_HEIGHT,
                         scrollSnapType: { xs: 'x mandatory', md: 'none' },
                         '&::-webkit-scrollbar': { height: 10 },
                         '&::-webkit-scrollbar-thumb': { bgcolor: 'divider', borderRadius: 5 },
